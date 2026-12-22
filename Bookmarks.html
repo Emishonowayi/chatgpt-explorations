@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookmarks in ChatGPT · Interactive concept</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#eee;font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:flex;height:100dvh;overflow:hidden;--gold:#f4ca76;color-scheme:dark}
+button,input{font:inherit;color:inherit;background:none;border:none;outline-offset:2px}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:8px;border-radius:10px;line-height:1.35}button:hover,button[aria-expanded=true]{background:#262626}svg{width:20px;height:20px;flex:none;vertical-align:middle}header,footer,nav,aside,#menu,#toast{user-select:none}header,footer,.row,.bar{display:flex;align-items:center;gap:10px}header{height:62px;flex:none;padding:0 18px;font-weight:550}b{font-weight:600}.space{flex:1}
+nav,aside,main{display:flex;flex-direction:column;min-width:0}nav{width:clamp(232px,19vw,332px);border-right:1px solid #202020;color:#c3c3c3;font-size:14px}nav header{font-size:19px;color:white;letter-spacing:-.65px;padding-right:10px;gap:2px}
+#links{padding:4px 12px;overflow:auto;flex:1}.row{padding:8px 10px;white-space:nowrap;overflow:hidden;border-radius:10px;height:38px}.row.current{background:#202020;color:white}.label{margin:26px 10px 9px;color:#909090;font-weight:500}footer{padding:14px 20px;border-top:1px solid #191919;line-height:1.4}.avatar{border-radius:50%;background:#63519b;color:white;font-size:12px;display:grid;place-items:center;width:31px;height:31px}small{color:#999;font-size:12px}
+main{flex:1;position:relative}main header{font-size:16px;gap:7px;padding-left:24px}#toggle{color:var(--gold)}#scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#363636 transparent;flex:1;overscroll-behavior:contain}
+article,#composer{width:min(768px,calc(100% - 88px));margin:auto}article{padding:24px 0 140px}p{margin:12px 0}h3{font-size:17px;line-height:1.5;margin:28px 0 12px}ul{padding-left:25px;margin:12px 0}li{padding-left:4px;margin:6px 0}.question{width:fit-content;max-width:82%;margin:4px 0 32px auto;background:#242424;padding:11px 19px;border-radius:23px}.actions{color:#a5a5a5;display:flex;gap:16px;margin:16px 0 46px}.actions svg{width:17px}
+#dock{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#050505 46%);padding:40px 0 22px;pointer-events:none}#composer{background:#1d1d1d;border:1px solid #323232;padding:8px 9px 8px 16px;border-radius:28px;pointer-events:auto;box-shadow:0 4px 20px #0005}.bar{gap:15px;color:#ccc}.bar input{flex:1;min-width:0;outline:none}.bar input::placeholder{color:#aaa}.voice{background:#326bc4;border-radius:100%;width:36px;height:36px;display:grid;place-items:center;color:white}#down{display:flex;margin:0 auto 16px;border:1px solid #393939;background:#111;border-radius:50%;pointer-events:auto;padding:6px}
+aside{background:#101010;border-left:1px solid #272727;width:clamp(310px,24vw,390px);z-index:4}aside header{padding-left:23px;font-size:17px}#count{font-size:13px;color:#aaa;font-weight:400}#list{overflow:auto;padding:0 14px 30px}.item{position:relative;border-bottom:1px solid #292929;padding:5px 0}.jump{display:block;width:100%;text-align:left;padding:15px 12px 17px;font-size:14px;line-height:1.58}.jump span{display:flex;align-items:center;gap:7px;font-size:13px;color:#aaa;margin:0 29px 9px 0}.jump svg{width:15px;height:16px;color:var(--gold);fill:currentColor}.jump div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.remove{position:absolute;right:6px;top:9px;opacity:0;color:#bbb;cursor:pointer}.item:hover .remove,.remove:focus{opacity:1}#close,.remove,#quote button{border-radius:50%;aspect-ratio:1;flex:none}.item:hover .jump{background:#262626}.remove:hover{background:transparent}.remove svg{width:16px;height:16px}.empty{margin:18vh auto;text-align:center;width:80%;color:#aaa;font-size:14px}.empty svg{width:30px;height:30px;margin-bottom:14px}.empty b{display:block;color:#eee;font-size:16px}
+#menu,#toast{position:fixed;z-index:7;display:flex;align-items:center;background:#252525;border:1px solid #434343;box-shadow:0 5px 22px #0009;border-radius:14px;padding:4px;font-size:14px;font-weight:500}#menu button{padding:9px 11px}#menu button:hover{background:#393939}#menu svg,#toast svg{width:17px;height:17px}#menu i{height:18px;width:1px;background:#484848;margin:0 2px}#menu:after{content:'';position:absolute;left:var(--tip);bottom:-5px;width:8px;height:8px;background:#252525;border:solid #434343;border-width:0 1px 1px 0;transform:rotate(45deg)}#menu.below:after{top:-5px;transform:rotate(225deg)}
+#toast{bottom:101px;left:50%;transform:translateX(-50%);gap:10px;padding:5px 8px 5px 16px;white-space:nowrap}#toast svg,#toast button{color:var(--gold)}#quote{display:flex;align-items:center;gap:8px;font-size:14px;color:#bbb;border-left:2px solid #aaa;margin:6px 6px 10px;padding-left:10px}#quote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+::selection{background:#214d84;color:white}::highlight(target){background:#77571e;color:white}[hidden]{display:none!important}
+@media(max-width:1110px){nav{position:fixed;inset:0 auto 0 0;background:#0a0a0a;z-index:6;box-shadow:10px 0 80px black;width:265px}}
+@media(max-width:790px){aside{position:fixed;inset:0 0 0 auto;width:min(365px,93vw);box-shadow:-20px 0 100px #000}main header{padding:0 10px;gap:3px;font-size:15px}article{width:calc(100% - 40px);padding-top:8px}#composer{width:calc(100% - 24px)}.question{max-width:92%}.remove{opacity:1}.bar{gap:10px}.optional{display:none}#dock{padding-bottom:12px}}
+@media(hover:none){.remove{opacity:1}}
+aside{background:#050505}.item{border:0;padding:1px 0}.jump{padding:14px 10px}.jump span{color:#bbb}.jump svg,#toggle,#save svg,#toast svg,#toast button{color:white}#toggle,#outline{border-radius:50%}#toggle[aria-expanded=true],#outline[aria-expanded=true]{background:#1b1b1b}
+.gallery{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:4px;border-radius:17px;overflow:hidden;margin:20px 0}.gallery button{padding:0;border-radius:0;overflow:hidden;cursor:zoom-in}.gallery img{width:100%;height:100%;object-fit:cover}.gallery button:hover img{filter:brightness(1.12)}.gallery button:first-child{aspect-ratio:1.42}.second{grid-template-columns:repeat(3,1fr)}.third{grid-template-columns:1fr 1fr}dialog{padding:0;border:0;background:none;max-width:min(92vw,1000px);cursor:zoom-out}dialog img{display:block;width:100%;max-height:88vh;border-radius:18px}dialog::backdrop{background:#000d}
+blockquote,.dialogue{margin:20px 0;padding:3px 20px;border-left:3px solid #484848;color:#ddd}.dialogue b{font-size:14px;color:#aaa}.dialogue p{margin:2px 0}.dialogue em{display:block;color:#bbb;margin-bottom:18px}.dialogue em:last-child{margin:0}.palette{display:flex;gap:5px;text-align:center;font:clamp(10px,1.6vw,13px) monospace;color:#ccc;margin:22px 0}.palette>div{flex:1}.palette>div>div{height:90px;border-radius:9px;margin-bottom:8px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:11px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #292929}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:600}.checks label{display:block;margin:10px 0}.checks input{accent-color:white;width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}.checks label:has(:checked){color:#888;text-decoration:line-through}
+#scroll{margin-top:-62px;padding-top:62px;scroll-padding-top:84px}
+main header{position:relative;z-index:2}
+main::before,main::after{content:"";position:absolute;inset:0 0 auto;height:84px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+main::before{--blur:3px;--fade:linear-gradient(black 47%,transparent 100%);background:linear-gradient(#050505e6,#05050580 58%,transparent)}
+main::after{--blur:12px;--fade:linear-gradient(black 12%,transparent 83%);background:#05050580}
+#save svg:has(use),.jump span svg{width:16px;height:16px}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0"><defs><symbol id="codex-icon-bookmark-light-16" viewBox="0 0 16 16"><path d="M6.988 11.763a2.02 2.02 0 0 1 2.024 0l2 1.15a.972.972 0 0 0 1.463-.838V4.8A2.267 2.267 0 0 0 10.2 2.525H5.8A2.267 2.267 0 0 0 3.525 4.8v7.275a.972.972 0 0 0 1.462.838zm6.537.312c0 1.55-1.687 2.525-3.037 1.75l-2-1.15a.97.97 0 0 0-.975 0l-2 1.15c-1.35.775-3.038-.2-3.038-1.75V4.8A3.324 3.324 0 0 1 5.8 1.475h4.4A3.324 3.324 0 0 1 13.525 4.8z"/></symbol><symbol id="codex-icon-bookmark-light-20" viewBox="0 0 20 20"><path d="M8.922 14.578a2.21 2.21 0 0 1 2.156 0l3.25 1.875a.829.829 0 0 0 1.25-.719V5.297a2.127 2.127 0 0 0-2.125-2.125H6.547a2.127 2.127 0 0 0-2.125 2.125v10.437a.829.829 0 0 0 1.25.72zm8 1.156c0 1.672-1.813 2.704-3.25 1.875l-3.25-1.875a.9.9 0 0 0-.844 0l-3.25 1.875c-1.437.828-3.25-.203-3.25-1.875V5.297a3.48 3.48 0 0 1 3.469-3.469h6.906a3.48 3.48 0 0 1 3.469 3.469z"/></symbol><symbol id="codex-icon-trash-light-16" viewBox="0 0 16 16"><path d="M6.663 6.813c.3 0 .524.225.524.525v3.337a.52.52 0 0 1-.525.525.53.53 0 0 1-.525-.525V7.338c0-.3.238-.525.525-.525M9.338 6.813a.52.52 0 0 1 .525.525v3.337a.53.53 0 0 1-.525.525.52.52 0 0 1-.525-.525V7.338c0-.3.224-.525.524-.525"/><path fill-rule="evenodd" d="M8 1.25a3.19 3.19 0 0 1 3.175 2.888h2.488c.287 0 .525.237.525.525a.52.52 0 0 1-.525.525h-.488l-.475 6.987a2.53 2.53 0 0 1-2.525 2.363H5.838a2.52 2.52 0 0 1-2.525-2.35l-.475-7h-.5a.513.513 0 0 1-.525-.525.52.52 0 0 1 .525-.525h2.487A3.19 3.19 0 0 1 8 1.25M4.363 12.113c.05.775.687 1.375 1.474 1.375h4.338c.788 0 1.425-.6 1.475-1.375l.463-6.925H3.888zM8 2.3c-1.075 0-1.975.8-2.112 1.838h4.225A2.13 2.13 0 0 0 8 2.3" clip-rule="evenodd"/></symbol><symbol id="codex-icon-trash-light-20" viewBox="0 0 20 20"><path d="M8.328 8.5c.375 0 .672.297.672.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.656-.672M11.672 8.5c.36 0 .656.297.656.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.672-.672"/><path fill-rule="evenodd" d="M10 1.594a3.985 3.985 0 0 1 3.969 3.578h3.11a.664.664 0 1 1 0 1.328h-.61l-.547 8.719a3.18 3.18 0 0 1-3.172 2.969H7.266a3.16 3.16 0 0 1-3.157-2.954L3.531 6.5h-.61a.664.664 0 1 1 0-1.328h3.11A3.985 3.985 0 0 1 10 1.594M5.438 15.14a1.83 1.83 0 0 0 1.828 1.718h5.484c.969 0 1.781-.75 1.844-1.718L15.14 6.5H4.859zM10 2.938a2.66 2.66 0 0 0-2.625 2.234h5.25A2.66 2.66 0 0 0 10 2.938" clip-rule="evenodd"/></symbol></defs></svg>
+<nav hidden><header>ChatGPT<div class="space"></div><span data-i="search"></span><button id="collapse" aria-label="Close sidebar" data-i="panel"></button></header><div id="links"></div><footer><div class="avatar">JD</div><div>Jamie Demo<br><small>Plus</small></div></footer></nav>
+<main>
+<header><button id="expand" data-i="panel" aria-label="Open sidebar"></button>Lisbon weekend <span data-i="chev"></span><div class="space"></div><button id="toggle" title="Bookmarks" aria-label="Bookmarks" aria-controls="peek" data-i="bookLarge"></button><span class="optional" style="margin:0 9px" data-i="share"></span><button id="outline" title="Conversation outline" aria-label="Conversation outline" data-i="list"></button></header>
+<div id="scroll"><article>
+<div class="question">I have three days in Lisbon. Can you plan a relaxed weekend with good food, a little art and plenty of time to wander?</div>
+<p>I’d give each day its own neighbourhood. That way you can stop for a coffee, follow a side street or stay for a second helping without falling behind.</p>
+<h3>Day 1 · Alfama and the old town</h3>
+<p>Start at the top of the hill and work your way down to the river. The light is especially good in the morning, when the rooftops are still in shadow.</p>
+<ul><li><b>Morning.</b> Pick up a coffee and a custard tart on your way to the Santa Luzia viewpoint.</li><li><b>Lunch.</b> Look for a small tasca with a handwritten menu. Try the grilled fish and a tomato salad.</li><li><b>Evening.</b> Take the long way down to the waterfront and watch the ferries cross the Tagus.</li></ul>
+<p id="sample">Leave the last hour before sunset completely unplanned. Some of the best views in Alfama are at the ends of ordinary streets.</p>
+<div class="gallery"></div><h3>Day 2 · A slow morning in Belém</h3>
+<p>Start with warm pastéis de nata dusted with cinnamon. Order two and eat the first one while the pastry is still crisp.</p>
+<ul><li><b>Morning.</b> Visit the cloisters at Jerónimos Monastery, then take a break in the gardens across the street.</li><li><b>Afternoon.</b> Walk along the river to MAAT. Even if you skip the galleries, it’s worth walking up to the roof for the view.</li><li><b>Evening.</b> Head back to the centre for dinner. Share a few small plates and save room for dessert.</li></ul>
+<h3>Day 3 · Gardens and galleries</h3>
+<p>Spend your last day around Príncipe Real and Chiado. There’s enough here for a full day, but everything is close enough to take at your own pace.</p>
+<ul><li><b>Morning.</b> Find a bench under the big cedar in Jardim do Príncipe Real and spend half an hour people-watching.</li><li><b>Lunch.</b> Pick a terrace on a quiet square and order a bowl of caldo verde with bread.</li><li><b>Afternoon.</b> Browse the print shops and galleries on your way towards Chiado. A small local print makes a lovely souvenir.</li></ul>
+<p>For a final stop, walk over to the São Pedro de Alcântara viewpoint. You’ll be looking back across the valley at the streets you explored on day one.</p>
+<div class="actions"></div>
+<div class="question">What if it rains on Saturday? I’d love a backup plan that still feels local.</div>
+<h3>A rainy afternoon in Lisbon</h3>
+<p>Swap the riverside walk for the National Tile Museum. The blue and white panorama of Lisbon is a wonderful way to see how the waterfront looked centuries ago.</p>
+<p>Make a little game of looking for details you recognise from your walk. Notice the boats, the shape of the hills and the towers along the river.</p>
+<h3>Where to take a break</h3>
+<p>Duck into a neighbourhood bakery and ask for a <b>galão</b>, a milky coffee served in a tall glass. Pair it with a slice of orange cake and a window seat.</p>
+<p>If the rain clears, take a short walk around the nearest square. The patterned paving stones look especially beautiful after a shower.</p>
+<div class="actions"></div>
+<div class="question">I’d love to come home with a little sketchbook of the trip. What should I draw?</div>
+<h3>Three sketches to bring home</h3>
+<p>Give yourself a two-page spread each day. Use the left page for the place and the right page for something small you could hold in your hand.</p>
+<div class="gallery second"></div>
+<ol><li><b>Alfama.</b> Draw the roofline in a single stroke. Let the chimneys interrupt it. On the opposite page, draw your coffee cup from above, ring stain and all.</li>
+<li><b>Belém.</b> Start with a horizontal line for the river. Add the bridge, a passing boat and the little wake it leaves behind. Save the facing page for the paper bag from the bakery.</li>
+<li><b>Chiado.</b> Find a tiled doorway. Draw one tile carefully, then repeat just enough of the pattern to suggest the rest of the wall.</li></ol>
+<blockquote>When you finish a sketch, write down one sound you could hear while you were drawing it.</blockquote>
+<p>A tram rounding a corner, spoons clinking in a café, a gull over the water. That one detail can bring a whole afternoon back.</p>
+<div class="actions"></div>
+<div class="question">I only want to pack five coloured pencils. Which ones?</div>
+<h3>A pocket palette</h3>
+<p>These five shades will carry you from the early morning shadows to the last bit of colour on the river.</p>
+<div class="palette"></div>
+<ul><li><b>Tile blue</b> for painted ceramics and the darkest shadows. Vary the pressure to get two or three blues from one pencil.</li>
+<li><b>Sea glass</b> for the river. Leave thin streaks of paper showing through for reflected light.</li>
+<li><b>Butter yellow</b> for the trams and sunlit walls.</li>
+<li><b>Terracotta</b> for roofs, clay pots and the edges of a well-baked tart.</li>
+<li><b>Ink</b> for overhead wires, lettering and railings.</li></ul>
+<p>Try layering terracotta over blue to make a soft brown. Test it on the back page before you use it on a drawing.</p>
+<div class="actions"></div>
+<div class="question">Can you help me split up a €150 weekend spending budget? My room and travel are covered.</div>
+<h3>A sample weekend budget</h3>
+<p>I’d set aside €20 first. That gives you room for a print you love or an unexpectedly long lunch. Here’s one way to divide up the rest.</p>
+<div class="table"><table><thead><tr><th>Category</th><th>Friday</th><th>Saturday</th><th>Sunday</th><th>Total</th></tr></thead>
+<tbody><tr><td>Breakfast and coffee</td><td>€6</td><td>€7</td><td>€6</td><td>€19</td></tr>
+<tr><td>Lunch</td><td>€12</td><td>€12</td><td>€12</td><td>€36</td></tr>
+<tr><td>Dinner</td><td>€18</td><td>€20</td><td>€17</td><td>€55</td></tr>
+<tr><td>Art and museums</td><td>€0</td><td>€12</td><td>€8</td><td>€20</td></tr>
+<tr><td>Daily allowance</td><td>€36</td><td>€51</td><td>€43</td><td>€130</td></tr></tbody></table></div>
+<p>These are spending targets. If you end up in a free gallery on Sunday, put the extra €8 towards your souvenir fund.</p>
+<div class="actions"></div>
+<div class="question">Can we practise ordering at the bakery? I know almost no Portuguese.</div>
+<h3>A quick café conversation</h3>
+<p>Start with <b>Bom dia</b> in the morning. Then you can use the same sentence each time and swap in whatever you’d like.</p>
+<div class="dialogue"><b>You</b><p>Queria um café e dois pastéis de nata, por favor.</p><em>I’d like a coffee and two custard tarts, please.</em>
+<b>At the counter</b><p>É para aqui ou para levar?</p><em>Is that for here or to go?</em>
+<b>You</b><p>Para aqui, por favor.</p><em>For here, please.</em></div>
+<p>If you spot something delicious and have no idea what it’s called, point and say <b>Queria um destes, por favor.</b> That means “I’d like one of these, please.”</p>
+<div class="actions"></div>
+<div class="question">What about a tiny photo challenge for the weekend? I’ll have my phone with me.</div>
+<h3>One street, three frames</h3>
+<p>Pick a corner you like and stay there for ten minutes. Try to tell a small story without moving more than a few steps.</p>
+<div class="gallery third"></div>
+<p><b>1. Set the scene.</b> Take a wide shot down the street. Look for a line that leads your eye through the frame, like a tram rail or the edge of a shadow.</p>
+<p><b>2. Find a detail.</b> Move closer to a door knocker, an enamel house number or a chipped tile. Let that one detail fill the frame.</p>
+<p><b>3. Wait for movement.</b> Frame the street again and wait for something to change. A curtain lifting in a window is enough.</p>
+<p>Put the three pictures next to each other that evening. Which one tells you most about how it felt to be there?</p>
+<div class="actions"></div>
+<div class="question">Make me a packing checklist for all of this. Everything needs to fit into one small backpack.</div>
+<h3>Weekend packing list</h3>
+<p>Wear the bulkiest things on the way there. Pack the items you’ll reach for during the day in the outside pocket.</p>
+<div class="checks"></div>
+<p>Before you leave, put the packed bag on and walk around for five minutes. If it already feels heavy, start by taking out the spare shoes.</p>
+<div class="actions"></div>
+<div class="question">Write a postcard I might send home at the end of the weekend. Something short and a bit funny.</div>
+<h3>A postcard from Lisbon</h3>
+<blockquote>I came to Lisbon with a plan to draw the city. So far I’ve drawn seven pastries, half a tram and a pigeon that wouldn’t sit still.<br><br>The hills are real. So is the view from the top. I’m bringing you a little blue print because the eighth pastry didn’t make it home.<br><br>Wish you were here!</blockquote>
+<p>I’d put a tiny sketch of the pigeon next to the stamp.</p>
+<div class="actions"></div>
+</article></div>
+<div id="dock"><button id="down" aria-label="Scroll to bottom" data-i="down"></button><div id="composer"><div id="quote" hidden><span></span><button data-i="x" aria-label="Clear quote"></button></div><div class="bar"><span data-i="plus"></span><input placeholder="Ask ChatGPT" aria-label="Demo message"><span class="optional">Instant</span><span data-i="mic"></span><div class="voice" data-i="voice"></div></div></div>
+</main>
+<aside id="peek" hidden><header><span id="title">Bookmarks</span><span id="count"></span><div class="space"></div><button id="close" aria-label="Close panel" data-i="x"></button></header><div id="list"></div></aside>
+<div id="menu" hidden><button id="ask" data-i="quote">Ask ChatGPT</button><i></i><button id="save" data-i="book">Bookmark</button></div>
+<div id="toast" role="status" hidden></div>
+<dialog aria-label="Illustration preview"><img alt=""></dialog><script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const paths={panel:'M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4ZM9 4V20',search:'M17 17L21 21M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11',chev:'M8 10L12 14L16 10',share:'M4 13V18Q4 21 7 21H17Q20 21 20 18V13M12 15V2M6 8L12 2L18 8',list:'M13 7H21M13 17H21M9 7A3 3 0 1 1 3 7A3 3 0 1 1 9 7M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17',x:'M6 6L18 18M6 18L18 6',plus:'M3 12H21M12 3V21',down:'M12 3V20M4 12L12 20L20 12',mic:'M8 11V6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11M4 11A8 8 0 0 0 20 11M12 19V22',voice:'M3 10V14M8 4V20M13 7V17M18 5V19M22 11V13',quote:'M10 6H4V12H10Q10 17 5 19M21 6H15V12H21Q21 17 16 19',chat:'M4 17A9 9 0 1 1 8 20L4 21Z',folder:'M3 8H21M3 18V6Q3 4 5 4H10L13 7H19Q21 7 21 9V18Q21 20 19 20H5Q3 20 3 18Z',edit:'M12 4H6Q3 4 3 7V18Q3 21 6 21H17Q20 21 20 18V13M9 15L10 11L19 2L22 5L13 14Z',grid:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',copy:'M9 9H21V21H9ZM6 15H3V3H15V6',redo:'M20 9A8 8 0 1 0 20 15M20 4V9H15',check:'M4 12L10 18L21 6'}
+const nativeIcon=(name,size)=>`<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><use href="#codex-icon-${name}-light-${size}" fill="currentColor"/></svg>`
+const icon=k=>k==='book'?nativeIcon('bookmark',16):k==='bookLarge'?nativeIcon('bookmark',20):k==='trash'?nativeIcon('trash',16):'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+all('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
+all('.actions').forEach(e=>e.innerHTML=['copy','redo','share'].map(icon).join(''))
+for(let [label,rows] of Object.entries({'':['New chat','Search chats','Library','Projects'],Pinned:['Lisbon weekend','A guide to film cameras','Sunday recipes'],Projects:['Travel journal','Kitchen garden','Book club'],Recent:['How tides work','A short story outline','Making fresh pasta','Indoor plants for shade','Jazz for a rainy day','Weekend cycling routes','A history of postcards','Ceramics for beginners']})){
+if(label)$('#links').innerHTML+='<div class="label">'+label+'</div>'
+rows.forEach((v,i)=>$('#links').innerHTML+='<div class="row '+(v==='Lisbon weekend'?'current':'')+'">'+icon(!label?['edit','search','grid','folder'][i]:label==='Projects'?'folder':'chat')+v+'</div>')}
+const nav=$('nav'),peek=$('#peek'),scrollbox=$('#scroll'),article=$('article'),menu=$('#menu'),toast=$('#toast'),list=$('#list'),mobile=()=>innerWidth<=790
+function sidebar(open){nav.hidden=!open;$('#expand').hidden=open}
+sidebar(innerWidth>1110)
+$('#expand').onclick=()=>sidebar(true);$('#collapse').onclick=()=>sidebar(false)
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`
+const ink='#182e40',cream='#ffe6b8',rust='#bf4b31',gold='#ffbf38'
+function house(x,y,c){return `<g transform="translate(${x} ${y})">${box(0,0,98,300,c)}<path fill="${rust}" d="M-6 2L17 -19H79L102 2Z"/>${box(66,-32,10,19,cream)}${repeat(9,i=>box(9+i%3*30,14+Math.floor(i/3)*49,16,30,ink)+box(7+i%3*30,44+Math.floor(i/3)*49,20,4,cream))}</g>`}
+const buildings=repeat(7,i=>house(95*i-30,[48,96,158,125,86,52,29][i],[cream,'#ea9674','#ffc353'][i%3]))
+const tram=`${buildings}<path d="M0 291L300 191L600 276V400H0" fill="#806453"/><path d="M0 0L291 101L600 2M48 400L280 209M453 400L320 209" stroke="${ink}" stroke-width="6" fill="none"/><g transform="translate(164 87)">${box(9,10,218,269,ink,32)}${box(0,24,236,216,gold,22)}${box(0,25,236,120,cream,19)}${repeat(3,i=>box(10+75*i,49,66,86,ink,8))}${box(3,216,230,26,ink,9)}${box(79,8,75,34,ink,6)}<circle cx="117" cy="181" r="23" fill="${cream}" stroke="${ink}" stroke-width="7"/></g>`
+const bridge=`<circle cx="405" cy="132" r="81" fill="#fff1b7"/><path d="M0 220Q120 122 226 209T600 153V400H0" fill="#70516a"/>${box(0,240,600,160,'#377585')}${repeat(25,i=>box(i*119%590,251+i*53%149,24+i*7%64,4,i%3?'#6eaaa7':'#ffd496'))}<path stroke="#8a3329" stroke-width="7" fill="none" d="M-5 157L610 215M-10 130Q65 99 130 9Q313 258 500 110L610 172M130 8V305M500 105V266"/><path fill="${cream}" d="M310 297L357 203V297ZM300 304H400L385 319H318Z"/>`
+const tiles=repeat(24,i=>`<g transform="translate(${i%6*100} ${Math.floor(i/6)*100})">${box(1,1,98,98,'#fff2ce')}<path d="M0 0Q50 10 50 50Q10 50 0 0M100 0Q90 50 50 50Q50 10 100 0M100 100Q50 90 50 50Q90 50 100 100M0 100Q10 50 50 50Q50 90 0 100" fill="#22549b"/><circle cx="50" cy="50" r="13" fill="#eba731"/></g>`)
+const roofs=`<circle cx="396" cy="99" r="66" fill="#ffdf94"/><path d="M0 206Q98 72 300 162T600 97V400H0" fill="#777286"/>${box(0,188,600,212,'#468998')}${repeat(7,i=>house(i*96-25,[154,183,214,238,286,215,178][i],[cream,'#e79270','#f3ae53'][i%3]))}${repeat(6,i=>house(i*96,[260,305,340,327,290,253][i],['#719798','#c27151'][i%2]))}`
+const pics=[tram,roofs,bridge,tiles].map((scene,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><filter id="g"><feTurbulence baseFrequency=".49" numOctaves="3" stitchTiles="stitch"/></filter>${box(0,0,600,400,['#66afbb','#ffac80','#ff976b',ink][i])}${scene}<rect width="600" height="400" filter="url(#g)" opacity=".21"/></svg>`))
+const viewer=$('dialog')
+all('.gallery').forEach((g,k)=>[ [0,1,2],[1,2,3],[0,3] ][k].forEach(i=>{const btn=document.createElement('button'),img=new Image();img.src=pics[i];img.alt=['Yellow tram in Alfama','Rooftops at sunset','Sailboat on the Tagus','Painted ceramic tiles'][i];btn.append(img);btn.onclick=()=>{viewer.querySelector('img').src=img.src;viewer.querySelector('img').alt=img.alt;viewer.showModal()};g.append(btn)}))
+viewer.onclick=()=>viewer.close()
+$('.palette').innerHTML=['#2658a2','#75b4ac','#ffc451','#c96547','#253245'].map(c=>'<div><div style="background:'+c+'"></div>'+c.toUpperCase()+'</div>').join('')
+$('.checks').innerHTML=['Two light tops and a change of trousers','Socks, underwear and sleepwear','Light rain jacket','Small wash bag and sunscreen','Phone, charger and power bank','Pocket sketchbook and five pencils','Sharpener with a lid','Water bottle and a folded tote','Travel documents and wallet'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('')
+const nodes=[],full=article.textContent,walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT)
+let total=0
+while(walker.nextNode()){const n=walker.currentNode;nodes.push({n,start:total,end:total+=n.length})}
+function rangeOf({a,b}){const r=new Range(),x=nodes.find(t=>t.end>a),y=nodes.find(t=>t.end>=b);r.setStart(x.n,a-x.start);r.setEnd(y.n,b-y.start);return r}
+function offset(n,i){const r=new Range();r.selectNodeContents(article);r.setEnd(n,i);return r.toString().length}
+function excerpt({a,b}){return full.slice(a,b).trim().replace(/\s+/g,' ')}
+const headings=all('h3').map(h=>({a:offset(h,0),b:offset(h,h.childNodes.length)}))
+function section(m){const q=rangeOf(m).startContainer.parentElement.closest('.question');return q?headings.find(h=>h.a>m.a):headings.filter(h=>h.a<=m.a).pop()}
+function locate(s){let a=full.indexOf(s);return {a,b:a+s.length}}
+const key='lisbon-bookmarks-demo-v1'
+let marks=['Take the long way down to the waterfront and watch the ferries cross the Tagus.','Walk along the river to MAAT. Even if you skip the galleries, it’s worth walking up to the roof for the view.','The blue and white panorama of Lisbon is a wonderful way to see how the waterfront looked centuries ago.','When you finish a sketch, write down one sound you could hear while you were drawing it.','Queria um café e dois pastéis de nata, por favor.','Frame the street again and wait for something to change.'].map(locate),fresh=true
+try{const old=localStorage.getItem(key);if(old){marks=JSON.parse(old);fresh=false}}catch{}
+let mode='book',pending,timer,flash
+function persist(){try{localStorage.setItem(key,JSON.stringify(marks))}catch{}render()}
+function notice(msg,action,fn){clearTimeout(timer);toast.innerHTML=icon('check')+msg;const b=document.createElement('button');b.textContent=action;b.onclick=()=>{toast.hidden=true;fn()};toast.append(b);toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,4200)}
+function dismiss(){menu.hidden=true;getSelection().removeAllRanges()}
+function panel(next){dismiss();mode=next||mode;peek.hidden=!next;if(next&&innerWidth<=1110)sidebar(false);render();requestAnimationFrame(bottom)}
+function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect();scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(62+(scrollbox.clientHeight-62)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
+if(CSS.highlights){CSS.highlights.set('target',new Highlight(r));flash=setTimeout(()=>CSS.highlights.delete('target'),2800)}else getSelection().addRange(r)}
+function render(){
+const bookmarks=mode==='book'
+$('#toggle').setAttribute('aria-expanded',!peek.hidden&&bookmarks);$('#outline').setAttribute('aria-expanded',!peek.hidden&&!bookmarks)
+$('#title').textContent=bookmarks?'Bookmarks':'Conversation outline';$('#count').textContent=bookmarks?marks.length:''
+list.replaceChildren()
+if(bookmarks&&!marks.length)list.innerHTML='<div class="empty">'+icon('bookLarge')+'<b>No bookmarks yet</b><p>Select text in this chat and choose Bookmark to save it here.</p></div>'
+for(const m of bookmarks?marks:headings){
+const row=document.createElement('div');row.className='item';const btn=document.createElement('button');btn.className='jump'
+if(bookmarks){let s=document.createElement('span');s.innerHTML=icon('book');s.append(section(m)?excerpt(section(m)):'Opening message');btn.append(s)}
+let text=document.createElement('div');text.textContent=excerpt(m);btn.append(text);btn.onclick=()=>jump(m);row.append(btn)
+if(bookmarks){let del=document.createElement('button');del.className='remove';del.innerHTML=icon('trash');del.title='Remove bookmark';del.setAttribute('aria-label','Remove bookmark');del.onclick=()=>{const i=marks.indexOf(m);marks.splice(i,1);persist();notice('Bookmark removed','Undo',()=>{marks.splice(i,0,m);persist()})};row.append(del)}
+list.append(row)}}
+$('#toggle').onclick=()=>panel(!peek.hidden&&mode==='book'?null:'book')
+$('#outline').onclick=()=>panel(!peek.hidden&&mode==='outline'?null:'outline')
+$('#close').onclick=()=>panel(null)
+function show(){
+const s=getSelection();menu.hidden=true
+if(!s.rangeCount||s.isCollapsed||!article.contains(s.anchorNode)||!article.contains(s.focusNode)||!s.toString().trim())return
+const r=s.getRangeAt(0),rect=[...r.getClientRects()].find(t=>t.width&&t.bottom>60&&t.top<innerHeight-79)
+if(!rect)return
+let a=offset(r.startContainer,r.startOffset),b=offset(r.endContainer,r.endOffset)
+while(a<b&&/\s/.test(full[a]))a++;while(b>a&&/\s/.test(full[b-1]))b--
+pending={a,b};const saved=marks.some(m=>m.a===a&&m.b===b)
+$('#save').innerHTML=icon(saved?'check':'book')+(saved?'Saved':'Bookmark')
+menu.hidden=false;const mid=rect.left+rect.width/2,left=Math.min(innerWidth-menu.offsetWidth-8,Math.max(8,mid-menu.offsetWidth/2)),below=rect.top<120
+menu.classList.toggle('below',below);menu.style.left=left+'px';menu.style.top=(below?rect.bottom+10:rect.top-menu.offsetHeight-10)+'px';menu.style.setProperty('--tip',Math.min(menu.offsetWidth-18,Math.max(14,mid-left-4))+'px')}
+document.addEventListener('selectionchange',show)
+menu.onmousedown=e=>e.preventDefault()
+$('#save').onclick=()=>{const m=pending;dismiss();if(marks.some(t=>m.a===t.a&&m.b===t.b)){panel('book');return}
+marks.unshift(m);persist();list.scrollTop=0;notice('Bookmark added','View',()=>{panel('book');list.scrollTop=0})}
+$('#ask').onclick=()=>{$('#quote span').textContent=excerpt(pending);dismiss();$('#quote').hidden=false;$('input').focus()}
+$('#quote button').onclick=()=>$('#quote').hidden=true
+function bottom(){$('#down').hidden=scrollbox.scrollTop+scrollbox.clientHeight>=scrollbox.scrollHeight-30}
+$('#down').onclick=()=>scrollbox.scrollTo({top:scrollbox.scrollHeight,behavior:'smooth'})
+scrollbox.onscroll=()=>{bottom();menu.hidden=true}
+document.onkeydown=e=>{if(!viewer.open&&e.key==='Escape'){if(!menu.hidden)dismiss();else if(!peek.hidden)panel(null);else if(innerWidth<=1110)sidebar(false)}}
+document.addEventListener('pointerdown',e=>{if(innerWidth<=1110&&!nav.hidden&&!nav.contains(e.target))sidebar(false);if(mobile()&&!peek.hidden&&!peek.contains(e.target)&&!$('#toggle').contains(e.target))panel(null)})
+window.onresize=()=>{sidebar(innerWidth>1110);if(mobile())panel(null);bottom();show()}
+panel(mobile()?null:'book')
+if(fresh&&!mobile()){const r=rangeOf(locate('Leave the last hour before sunset completely unplanned.'));if(r.getBoundingClientRect().bottom<innerHeight-130)getSelection().addRange(r);else getSelection().addRange(rangeOf(locate('Start at the top of the hill and work your way down to the river.')));show()}
+</script></html>
