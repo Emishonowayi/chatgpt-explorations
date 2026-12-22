@@ -9,7 +9,7 @@ nav,aside,main{display:flex;flex-direction:column;min-width:0}nav{width:clamp(23
 main{flex:1;position:relative}main header{font-size:16px;gap:7px;padding-left:24px}#toggle{color:var(--gold)}#scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#363636 transparent;flex:1;overscroll-behavior:contain}
 article,#composer{width:min(768px,calc(100% - 88px));margin:auto}article{padding:24px 0 140px}p{margin:12px 0}h3{font-size:17px;line-height:1.5;margin:28px 0 12px}ul{padding-left:25px;margin:12px 0}li{padding-left:4px;margin:6px 0}.question{width:fit-content;max-width:82%;margin:4px 0 32px auto;background:#242424;padding:11px 19px;border-radius:23px}.actions{color:#a5a5a5;display:flex;gap:16px;margin:16px 0 46px}.actions svg{width:17px}
 #dock{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#050505 46%);padding:40px 0 22px;pointer-events:none}#composer{background:#1d1d1d;border:1px solid #323232;padding:8px 9px 8px 16px;border-radius:28px;pointer-events:auto;box-shadow:0 4px 20px #0005}.bar{gap:15px;color:#ccc}.bar input{flex:1;min-width:0;outline:none}.bar input::placeholder{color:#aaa}.voice{background:#326bc4;border-radius:100%;width:36px;height:36px;display:grid;place-items:center;color:white}#down{display:flex;margin:0 auto 16px;border:1px solid #393939;background:#111;border-radius:50%;pointer-events:auto;padding:6px}
-aside{background:#101010;border-left:1px solid #272727;width:clamp(310px,24vw,390px);z-index:4}aside header{padding-left:23px;font-size:17px}#count{font-size:13px;color:#aaa;font-weight:400}#list{overflow:auto;padding:0 14px 30px}.item{position:relative;border-bottom:1px solid #292929;padding:5px 0}.jump{display:block;width:100%;text-align:left;padding:15px 12px 17px;font-size:14px;line-height:1.58}.jump span{display:flex;align-items:center;gap:7px;font-size:13px;color:#aaa;margin:0 29px 9px 0}.jump svg{width:15px;height:16px;color:var(--gold);fill:currentColor}.jump div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.remove{position:absolute;right:6px;top:9px;opacity:0;color:#bbb;cursor:pointer}.item:hover .remove,.remove:focus{opacity:1}#close,.remove,#quote button{border-radius:50%;aspect-ratio:1;flex:none}.item:hover .jump{background:#262626}.remove:hover{background:transparent}.remove svg{width:16px;height:16px}.empty{margin:18vh auto;text-align:center;width:80%;color:#aaa;font-size:14px}.empty svg{width:30px;height:30px;margin-bottom:14px}.empty b{display:block;color:#eee;font-size:16px}
+aside{background:#101010;border-left:1px solid #272727;width:var(--panel-width);z-index:4}aside header{padding-left:23px;font-size:17px}#count{font-size:13px;color:#aaa;font-weight:400}#list{overflow:auto;padding:0 14px 30px}.item{position:relative;border-bottom:1px solid #292929;padding:5px 0}.jump{display:block;width:100%;text-align:left;padding:15px 12px 17px;font-size:14px;line-height:1.58}.jump span{display:flex;align-items:center;gap:7px;font-size:13px;color:#aaa;margin:0 29px 9px 0}.jump svg{width:15px;height:16px;color:var(--gold);fill:currentColor}.jump div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.remove{position:absolute;right:6px;top:9px;opacity:0;color:#bbb;cursor:pointer}.item:hover .remove,.remove:focus{opacity:1}#close,.remove,#quote button{border-radius:50%;aspect-ratio:1;flex:none}.item:hover .jump{background:#262626}.remove:hover{background:transparent}.remove svg{width:16px;height:16px}.empty{margin:18vh auto;text-align:center;width:80%;color:#aaa;font-size:14px}.empty svg{width:30px;height:30px;margin-bottom:14px}.empty b{display:block;color:#eee;font-size:16px}
 #menu,#toast{position:fixed;z-index:7;display:flex;align-items:center;background:#252525;border:1px solid #434343;box-shadow:0 5px 22px #0009;border-radius:14px;padding:4px;font-size:14px;font-weight:500}#menu button{padding:9px 11px}#menu button:hover{background:#393939}#menu svg,#toast svg{width:17px;height:17px}#menu i{height:18px;width:1px;background:#484848;margin:0 2px}#menu:after{content:'';position:absolute;left:var(--tip);bottom:-5px;width:8px;height:8px;background:#252525;border:solid #434343;border-width:0 1px 1px 0;transform:rotate(45deg)}#menu.below:after{top:-5px;transform:rotate(225deg)}
 #toast{bottom:101px;left:50%;transform:translateX(-50%);gap:10px;padding:5px 8px 5px 16px;white-space:nowrap}#toast svg,#toast button{color:var(--gold)}#quote{display:flex;align-items:center;gap:8px;font-size:14px;color:#bbb;border-left:2px solid #aaa;margin:6px 6px 10px;padding-left:10px}#quote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 ::selection{background:#214d84;color:white}::highlight(target){background:#77571e;color:white}[hidden]{display:none!important}
@@ -25,11 +25,18 @@ main::before,main::after{content:"";position:absolute;inset:0 0 auto;height:84px
 main::before{--blur:3px;--fade:linear-gradient(black 47%,transparent 100%);background:linear-gradient(#050505e6,#05050580 58%,transparent)}
 main::after{--blur:12px;--fade:linear-gradient(black 12%,transparent 83%);background:#05050580}
 #save svg:has(use),.jump span svg{width:16px;height:16px}
+#peek{--panel-width:clamp(310px,24vw,390px);flex:none;--duration:230ms}
+#peek[inert]{--duration:180ms;pointer-events:none}
+@media(min-width:791px){#peek[inert]{margin-right:calc(-1 * var(--panel-width))}}
+@media(max-width:790px){#peek[inert]{transform:translateX(105%);box-shadow:none}}
+@media(prefers-reduced-motion:no-preference){
+  #peek.motion{transition:margin-right var(--duration) cubic-bezier(.22,.7,.25,1),transform var(--duration) cubic-bezier(.22,.7,.25,1),box-shadow var(--duration) ease-out}
+}
 </style>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0"><defs><symbol id="codex-icon-bookmark-light-16" viewBox="0 0 16 16"><path d="M6.988 11.763a2.02 2.02 0 0 1 2.024 0l2 1.15a.972.972 0 0 0 1.463-.838V4.8A2.267 2.267 0 0 0 10.2 2.525H5.8A2.267 2.267 0 0 0 3.525 4.8v7.275a.972.972 0 0 0 1.462.838zm6.537.312c0 1.55-1.687 2.525-3.037 1.75l-2-1.15a.97.97 0 0 0-.975 0l-2 1.15c-1.35.775-3.038-.2-3.038-1.75V4.8A3.324 3.324 0 0 1 5.8 1.475h4.4A3.324 3.324 0 0 1 13.525 4.8z"/></symbol><symbol id="codex-icon-bookmark-light-20" viewBox="0 0 20 20"><path d="M8.922 14.578a2.21 2.21 0 0 1 2.156 0l3.25 1.875a.829.829 0 0 0 1.25-.719V5.297a2.127 2.127 0 0 0-2.125-2.125H6.547a2.127 2.127 0 0 0-2.125 2.125v10.437a.829.829 0 0 0 1.25.72zm8 1.156c0 1.672-1.813 2.704-3.25 1.875l-3.25-1.875a.9.9 0 0 0-.844 0l-3.25 1.875c-1.437.828-3.25-.203-3.25-1.875V5.297a3.48 3.48 0 0 1 3.469-3.469h6.906a3.48 3.48 0 0 1 3.469 3.469z"/></symbol><symbol id="codex-icon-trash-light-16" viewBox="0 0 16 16"><path d="M6.663 6.813c.3 0 .524.225.524.525v3.337a.52.52 0 0 1-.525.525.53.53 0 0 1-.525-.525V7.338c0-.3.238-.525.525-.525M9.338 6.813a.52.52 0 0 1 .525.525v3.337a.53.53 0 0 1-.525.525.52.52 0 0 1-.525-.525V7.338c0-.3.224-.525.524-.525"/><path fill-rule="evenodd" d="M8 1.25a3.19 3.19 0 0 1 3.175 2.888h2.488c.287 0 .525.237.525.525a.52.52 0 0 1-.525.525h-.488l-.475 6.987a2.53 2.53 0 0 1-2.525 2.363H5.838a2.52 2.52 0 0 1-2.525-2.35l-.475-7h-.5a.513.513 0 0 1-.525-.525.52.52 0 0 1 .525-.525h2.487A3.19 3.19 0 0 1 8 1.25M4.363 12.113c.05.775.687 1.375 1.474 1.375h4.338c.788 0 1.425-.6 1.475-1.375l.463-6.925H3.888zM8 2.3c-1.075 0-1.975.8-2.112 1.838h4.225A2.13 2.13 0 0 0 8 2.3" clip-rule="evenodd"/></symbol><symbol id="codex-icon-trash-light-20" viewBox="0 0 20 20"><path d="M8.328 8.5c.375 0 .672.297.672.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.656-.672M11.672 8.5c.36 0 .656.297.656.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.672-.672"/><path fill-rule="evenodd" d="M10 1.594a3.985 3.985 0 0 1 3.969 3.578h3.11a.664.664 0 1 1 0 1.328h-.61l-.547 8.719a3.18 3.18 0 0 1-3.172 2.969H7.266a3.16 3.16 0 0 1-3.157-2.954L3.531 6.5h-.61a.664.664 0 1 1 0-1.328h3.11A3.985 3.985 0 0 1 10 1.594M5.438 15.14a1.83 1.83 0 0 0 1.828 1.718h5.484c.969 0 1.781-.75 1.844-1.718L15.14 6.5H4.859zM10 2.938a2.66 2.66 0 0 0-2.625 2.234h5.25A2.66 2.66 0 0 0 10 2.938" clip-rule="evenodd"/></symbol></defs></svg>
 <nav hidden><header>ChatGPT<div class="space"></div><span data-i="search"></span><button id="collapse" aria-label="Close sidebar" data-i="panel"></button></header><div id="links"></div><footer><div class="avatar">JD</div><div>Jamie Demo<br><small>Plus</small></div></footer></nav>
 <main>
-<header><button id="expand" data-i="panel" aria-label="Open sidebar"></button>Lisbon weekend <span data-i="chev"></span><div class="space"></div><button id="toggle" title="Bookmarks" aria-label="Bookmarks" aria-controls="peek" data-i="bookLarge"></button><span class="optional" style="margin:0 9px" data-i="share"></span><button id="outline" title="Conversation outline" aria-label="Conversation outline" data-i="list"></button></header>
+<header><button id="expand" data-i="panel" aria-label="Open sidebar"></button>Lisbon weekend <span data-i="chev"></span><div class="space"></div><button id="toggle" title="Bookmarks" aria-label="Bookmarks" aria-controls="peek" data-i="bookLarge"></button><span class="optional" style="margin:0 9px" data-i="share"></span><button id="outline" aria-controls="peek" title="Conversation outline" aria-label="Conversation outline" data-i="list"></button></header>
 <div id="scroll"><article>
 <div class="question">I have three days in Lisbon. Can you plan a relaxed weekend with good food, a little art and plenty of time to wander?</div>
 <p>I’d give each day its own neighbourhood. That way you can stop for a coffee, follow a side street or stay for a second helping without falling behind.</p>
@@ -116,7 +123,7 @@ main::after{--blur:12px;--fade:linear-gradient(black 12%,transparent 83%);backgr
 </article></div>
 <div id="dock"><button id="down" aria-label="Scroll to bottom" data-i="down"></button><div id="composer"><div id="quote" hidden><span></span><button data-i="x" aria-label="Clear quote"></button></div><div class="bar"><span data-i="plus"></span><input placeholder="Ask ChatGPT" aria-label="Demo message"><span class="optional">Instant</span><span data-i="mic"></span><div class="voice" data-i="voice"></div></div></div>
 </main>
-<aside id="peek" hidden><header><span id="title">Bookmarks</span><span id="count"></span><div class="space"></div><button id="close" aria-label="Close panel" data-i="x"></button></header><div id="list"></div></aside>
+<aside id="peek" inert><header><span id="title">Bookmarks</span><span id="count"></span><div class="space"></div><button id="close" aria-label="Close panel" data-i="x"></button></header><div id="list"></div></aside>
 <div id="menu" hidden><button id="ask" data-i="quote">Ask ChatGPT</button><i></i><button id="save" data-i="book">Bookmark</button></div>
 <div id="toast" role="status" hidden></div>
 <dialog aria-label="Illustration preview"><img alt=""></dialog><script>
@@ -164,12 +171,25 @@ let mode='book',pending,timer,flash
 function persist(){try{localStorage.setItem(key,JSON.stringify(marks))}catch{}render()}
 function notice(msg,action,fn){clearTimeout(timer);toast.innerHTML=icon('check')+msg;const b=document.createElement('button');b.textContent=action;b.onclick=()=>{toast.hidden=true;fn()};toast.append(b);toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,4200)}
 function dismiss(){menu.hidden=true;getSelection().removeAllRanges()}
-function panel(next){dismiss();mode=next||mode;peek.hidden=!next;if(next&&innerWidth<=1110)sidebar(false);render();requestAnimationFrame(bottom)}
+function panel(next,animate=true){
+  dismiss()
+  const trigger=$(mode==='book'?'#toggle':'#outline')
+  if(!next&&peek.contains(document.activeElement))trigger.focus({preventScroll:true})
+  peek.classList.toggle('motion',animate)
+  if(next&&innerWidth<=1110)sidebar(false)
+  if(next&&next!==mode)list.scrollTop=0
+  mode=next||mode
+  peek.inert=!next
+  if(next)render()
+  else for(const btn of [$('#toggle'),$('#outline')])btn.setAttribute('aria-expanded','false')
+  requestAnimationFrame(bottom)
+}
+peek.addEventListener('transitionend',bottom)
 function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect();scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(62+(scrollbox.clientHeight-62)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
 if(CSS.highlights){CSS.highlights.set('target',new Highlight(r));flash=setTimeout(()=>CSS.highlights.delete('target'),2800)}else getSelection().addRange(r)}
 function render(){
 const bookmarks=mode==='book'
-$('#toggle').setAttribute('aria-expanded',!peek.hidden&&bookmarks);$('#outline').setAttribute('aria-expanded',!peek.hidden&&!bookmarks)
+$('#toggle').setAttribute('aria-expanded',!peek.inert&&bookmarks);$('#outline').setAttribute('aria-expanded',!peek.inert&&!bookmarks)
 $('#title').textContent=bookmarks?'Bookmarks':'Conversation outline';$('#count').textContent=bookmarks?marks.length:''
 list.replaceChildren()
 if(bookmarks&&!marks.length)list.innerHTML='<div class="empty">'+icon('bookLarge')+'<b>No bookmarks yet</b><p>Select text in this chat and choose Bookmark to save it here.</p></div>'
@@ -179,9 +199,9 @@ if(bookmarks){let s=document.createElement('span');s.innerHTML=icon('book');s.ap
 let text=document.createElement('div');text.textContent=excerpt(m);btn.append(text);btn.onclick=()=>jump(m);row.append(btn)
 if(bookmarks){let del=document.createElement('button');del.className='remove';del.innerHTML=icon('trash');del.title='Remove bookmark';del.setAttribute('aria-label','Remove bookmark');del.onclick=()=>{const i=marks.indexOf(m);marks.splice(i,1);persist();notice('Bookmark removed','Undo',()=>{marks.splice(i,0,m);persist()})};row.append(del)}
 list.append(row)}}
-$('#toggle').onclick=()=>panel(!peek.hidden&&mode==='book'?null:'book')
-$('#outline').onclick=()=>panel(!peek.hidden&&mode==='outline'?null:'outline')
-$('#close').onclick=()=>panel(null)
+$('#toggle').onclick=e=>panel(!peek.inert&&mode==='book'?null:'book',e.detail>0)
+$('#outline').onclick=e=>panel(!peek.inert&&mode==='outline'?null:'outline',e.detail>0)
+$('#close').onclick=e=>panel(null,e.detail>0)
 function show(){
 const s=getSelection();menu.hidden=true
 if(!s.rangeCount||s.isCollapsed||!article.contains(s.anchorNode)||!article.contains(s.focusNode)||!s.toString().trim())return
@@ -202,9 +222,9 @@ $('#quote button').onclick=()=>$('#quote').hidden=true
 function bottom(){$('#down').hidden=scrollbox.scrollTop+scrollbox.clientHeight>=scrollbox.scrollHeight-30}
 $('#down').onclick=()=>scrollbox.scrollTo({top:scrollbox.scrollHeight,behavior:'smooth'})
 scrollbox.onscroll=()=>{bottom();menu.hidden=true}
-document.onkeydown=e=>{if(!viewer.open&&e.key==='Escape'){if(!menu.hidden)dismiss();else if(!peek.hidden)panel(null);else if(innerWidth<=1110)sidebar(false)}}
-document.addEventListener('pointerdown',e=>{if(innerWidth<=1110&&!nav.hidden&&!nav.contains(e.target))sidebar(false);if(mobile()&&!peek.hidden&&!peek.contains(e.target)&&!$('#toggle').contains(e.target))panel(null)})
-window.onresize=()=>{sidebar(innerWidth>1110);if(mobile())panel(null);bottom();show()}
-panel(mobile()?null:'book')
+document.onkeydown=e=>{if(!viewer.open&&e.key==='Escape'){if(!menu.hidden)dismiss();else if(!peek.inert)panel(null,false);else if(innerWidth<=1110)sidebar(false)}}
+document.addEventListener('pointerdown',e=>{if(innerWidth<=1110&&!nav.hidden&&!nav.contains(e.target))sidebar(false);if(mobile()&&!peek.inert&&!peek.contains(e.target)&&!$('#toggle').contains(e.target))panel(null)})
+window.onresize=()=>{peek.classList.remove('motion');sidebar(innerWidth>1110);if(mobile())panel(null,false);bottom();show()}
+panel(mobile()?null:'book',false)
 if(fresh&&!mobile()){const r=rangeOf(locate('Leave the last hour before sunset completely unplanned.'));if(r.getBoundingClientRect().bottom<innerHeight-130)getSelection().addRange(r);else getSelection().addRange(rangeOf(locate('Start at the top of the hill and work your way down to the river.')));show()}
 </script></html>
