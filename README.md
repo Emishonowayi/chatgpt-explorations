@@ -4,18 +4,18 @@ Small changes I’d like to see in a product I use every day. Each exploration s
 
 An independent design project by [Emishonowayi](https://github.com/Emishonowayi). Unofficial and unaffiliated with OpenAI.
 
-## Try the prototype
+## Explore the collection
 
-Download the project and open [index.html](index.html) in a browser. No server, installation or account is required. Use **Playground** in the header (the sliders icon on smaller screens) to switch features while reading the same chat. Select text to compare the available actions.
+Open [index.html](index.html) locally after downloading the project. Each prototype opens in its own tab. Select any passage in the fictional conversation to compare the available actions. No server, installation or account is required.
 
-| Entry point | Features | Direct route |
+| Experience | Hosted route | Selection menu |
 | --- | --- | --- |
-| [Original](Original.html) | Baseline mockup | `index.html?demo=original` |
-| [Bookmarks](Bookmarks.html) | Bookmarks only | `index.html?demo=bookmarks` |
-| [Side chat](Side-chat.html) | Side chat only | `index.html?demo=side-chat` |
-| [Playground](index.html) | Both on by default, with independent switches | `index.html` |
+| [Bookmarks](bookmarks/index.html) | `/bookmarks/` | Ask ChatGPT · Bookmark |
+| [Side chat](side-chat/index.html) | `/side-chat/` | Ask ChatGPT · Side chat |
+| [All improvements](all/index.html) | `/all/` | Ask ChatGPT · Side chat · Bookmark |
+| [Original](original/index.html) | `/original/` | Ask ChatGPT |
 
-The three feature and baseline links open the same implementation in `index.html`. Keep these files together when sharing offline. Only the playground shows the switcher. Turning a feature off hides its controls and retains its state for the current session.
+The homepage is the only place to switch experiences. The original is a simulated baseline. All four entry points use the same files under `shared/`. Keep the directories together when sharing offline. The earlier HTML filenames and query links remain supported.
 
 ## 001 · Bookmarks
 
