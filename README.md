@@ -18,4 +18,4 @@ The chat uses fictional content and runs offline. Saved passages stay in the bro
 
 [Beyond the Scroll](Beyond-the-Scroll.md) collects nine ideas for long conversations, open questions and usability tasks. Only Bookmarks has been prototyped so far.
 
-The bookmark and trash icons come from the ChatGPT web interface. The prototype includes original Lisbon illustrations.
+The wordmark and several icons, including those for the sidebar, bookmarks and delete action, come from the ChatGPT web interface. The prototype includes original Lisbon illustrations.
