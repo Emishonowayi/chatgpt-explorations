@@ -21,7 +21,7 @@ The homepage is the only place to switch experiences. The original is a simulate
 
 Sometimes I want to save just one sentence from a long answer. How quickly can I find it again a week later?
 
-![A fictional Lisbon conversation with a text selection menu and a bookmarks panel](Preview.png)
+![A fictional Lisbon conversation with a text selection menu and a bookmarks panel](assets/previews/Preview.png)
 
 Open [Bookmarks.html](Bookmarks.html) locally in a browser. Select a passage, choose **Bookmark**, then open the bookmark icon at the top right. Choose an excerpt to jump back to it. A yellow highlight marks the original passage.
 
@@ -31,14 +31,18 @@ The chat uses fictional content and runs offline. Saved passages stay in the bro
 
 How can I ask a quick question about a passage and get back to reading without adding the detour to my original chat?
 
-![A floating side chat attached to a word in the Lisbon itinerary](Side-chat-preview.png)
+![A floating side chat attached to a word in the Lisbon itinerary](assets/previews/Side-chat-preview.png)
 
 Open [Side-chat.html](Side-chat.html) locally. Try “What’s a tasca?” or select text in the itinerary and choose **Side chat**. Drag the window by its header on desktop, expand it into a tab, or minimise it while you read. Use **Add to main chat** on a reply or text selection to create an editable draft.
 
 This offline interaction study uses scripted responses. It keeps one side conversation in memory until you close it or reload the page. The main composer is a draft preview.
 
+## Project files
+
+The [collection preview](assets/previews/Collection.png) and demo screenshots live in `assets/previews/`. The sidebar SVG references are in `assets/icons/`. The working interface uses inline SVG in `shared/layout.js`. Local ZIP exports go in `downloads/` and stay out of Git.
+
 ## Research notes
 
-[Beyond the Scroll](Beyond-the-Scroll.md) collects nine ideas for long conversations, open questions and usability tasks. Bookmarks and Side chat have interactive prototypes.
+[Beyond the Scroll](docs/Beyond-the-Scroll.md) collects nine ideas for long conversations, open questions and usability tasks. Bookmarks and Side chat have interactive prototypes.
 
 The wordmark and several icons, including those for the sidebar, bookmarks and delete action, come from the ChatGPT web interface. The prototype includes original Lisbon illustrations.
