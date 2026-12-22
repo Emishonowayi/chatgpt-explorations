@@ -120,7 +120,7 @@ main.full #welcome b{font-size:23px}
 main.full #messages{padding-top:16px}
 main{container-type:inline-size}
 @container (min-width:1010px){
- main.float:not(.moved) #scroll{padding-right:420px}
+ main.float:not(.moved) :is(#scroll,#dock){padding-right:420px}
  main.float:not(.moved) #down{visibility:hidden}
 }
 @container (max-width:740px){
