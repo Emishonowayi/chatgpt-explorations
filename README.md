@@ -4,6 +4,19 @@ Small changes I’d like to see in a product I use every day. Each exploration s
 
 An independent design project by [Emishonowayi](https://github.com/Emishonowayi). Unofficial and unaffiliated with OpenAI.
 
+## Try the prototype
+
+Download the project and open [index.html](index.html) in a browser. No server, installation or account is required. Use **Playground** in the header (the sliders icon on smaller screens) to switch features while reading the same chat. Select text to compare the available actions.
+
+| Entry point | Features | Direct route |
+| --- | --- | --- |
+| [Original](Original.html) | Baseline mockup | `index.html?demo=original` |
+| [Bookmarks](Bookmarks.html) | Bookmarks only | `index.html?demo=bookmarks` |
+| [Side chat](Side-chat.html) | Side chat only | `index.html?demo=side-chat` |
+| [Playground](index.html) | Both on by default, with independent switches | `index.html` |
+
+The three feature and baseline links open the same implementation in `index.html`. Keep these files together when sharing offline. Only the playground shows the switcher. Turning a feature off hides its controls and retains its state for the current session.
+
 ## 001 · Bookmarks
 
 Sometimes I want to save just one sentence from a long answer. How quickly can I find it again a week later?

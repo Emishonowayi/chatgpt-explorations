@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatGPT Explorations · Playground</title>
+<style>
+*{box-sizing:border-box}body{--toolbar-height:54px;margin:0;background:#050505;color:#eee;font:400 16px/1.625 system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:flex;height:100dvh;overflow:hidden;--gold:#f4ca76;color-scheme:dark}
+button,input{font:inherit;color:inherit;background:none;border:none;outline-offset:2px}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:8px;border-radius:10px;line-height:1.35}button:hover,button[aria-expanded=true]{background:#262626}svg{width:20px;height:20px;flex:none;vertical-align:middle}header,footer,nav,aside,#menu,#toast{user-select:none}header,footer,.row,.bar{display:flex;align-items:center;gap:10px}header{height:var(--toolbar-height);line-height:20px;flex:none;padding:0 18px;font-weight:550}b{font-weight:600}.space{flex:1}
+nav,aside,main{display:flex;flex-direction:column;min-width:0}nav{--sidebar-width:260px;--row-inset:8px;--sidebar-inset:calc(2 * var(--row-inset));position:relative;flex:none;width:var(--sidebar-width);border-right:1px solid #202020;color:#c3c3c3;font-size:14px;line-height:20px}
+nav header{color:#eee;padding:0 8px 0 var(--sidebar-inset);gap:8px}
+#resizeNav{position:absolute;inset:0 -5px 0 auto;width:9px;z-index:3;cursor:col-resize;touch-action:none;outline:none}
+#resizeNav::after{content:"";position:absolute;inset:0 3px;border-radius:3px}
+#resizeNav:is(:hover,:focus-visible,.dragging)::after{background:#555}
+body:has(#resizeNav.dragging){cursor:col-resize;user-select:none}
+@media(max-width:1110px){#resizeNav{display:none}}
+.wordmark{display:block;width:auto;height:14px}
+nav header button,#expand{border-radius:50%;color:#aaa}
+#links{padding:8px var(--row-inset) 14px;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.row,summary{display:flex;align-items:center;gap:6px;padding:0 var(--row-inset);border-radius:10px;height:36px}
+.row{white-space:nowrap;overflow:hidden}
+.row + .row{margin-top:1px}
+.row.current{background:#202020;color:white}
+.row:hover{background:#262626}
+details{margin-top:20px}
+summary{cursor:pointer;list-style:none;color:#aaa;font-weight:500;margin-bottom:4px}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:white}
+summary svg{width:16px;height:16px;opacity:0;transform:rotate(-90deg)}
+details[open] summary svg{transform:none}
+summary:hover svg,summary:focus-visible svg,details:not([open]) summary svg{opacity:1}
+details .row svg{height:16px;width:16px;margin:0 2px}
+#filter{margin:4px var(--sidebar-inset) 8px;padding:8px 12px;border-radius:12px;background:#202020;font-size:14px}
+#noResults{padding:4px var(--row-inset);color:#aaa}
+footer{padding:10px var(--sidebar-inset);gap:8px;min-height:64px;line-height:20px;box-shadow:0 -12px 16px #050505;background:#050505;position:relative}
+.avatar{border-radius:50%;background:#63519b;color:white;font-size:10px;display:grid;place-items:center;width:24px;height:24px}small{color:#aaa;font-size:12px;line-height:16px;display:block}
+main{flex:1;position:relative}main header{font-size:15px;gap:8px;padding-inline:8px}
+main header button{flex:none}
+#chatTitle{display:flex;align-items:center;gap:6px;padding:0 8px;min-width:0;max-width:320px;height:36px;font-weight:510;line-height:20px;border-radius:8px}
+#chatTitle span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatTitle span:last-child{display:grid;place-items:center;flex:none;width:14px;height:14px}
+#chatTitle svg{width:12px;height:12px}
+#share{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%}
+#chatTitle:hover,#share:hover{background:#262626}
+#chatTitle:active,#share:active{background:#333}#toggle{color:var(--gold)}#scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#363636 transparent;flex:1;overscroll-behavior:contain}
+article,#composer{width:min(768px,calc(100% - 88px));margin:auto}article{padding:24px 0 140px}p{margin:12px 0}h3{font-weight:600;font-size:16px;line-height:1.5;margin:28px 0 12px}ul{padding-left:25px;margin:12px 0}li{padding-left:4px;margin:6px 0}.question{width:fit-content;max-width:82%;margin:4px 0 32px auto;background:#242424;padding:11px 19px;border-radius:23px}.actions{color:#a5a5a5;display:flex;gap:16px;margin:16px 0 46px}.actions svg{width:17px}
+#dock{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#050505 46%);padding:40px 0 22px;pointer-events:none}#composer{background:#1d1d1d;border:1px solid #323232;padding:8px 9px 8px 16px;border-radius:28px;pointer-events:auto;box-shadow:0 4px 20px #0005}.bar{gap:15px;color:#ccc}.bar input{flex:1;min-width:0;outline:none}.bar input::placeholder{color:#aaa}.voice{background:#326bc4;border-radius:100%;width:36px;height:36px;display:grid;place-items:center;color:white}#down{display:flex;margin:0 auto 16px;border:1px solid #393939;background:#111;border-radius:50%;pointer-events:auto;padding:6px}
+aside{background:#101010;border-left:1px solid #272727;width:var(--panel-width);z-index:4}aside header{padding-left:23px;font-size:17px}#count{font-size:13px;color:#aaa;font-weight:400}#list{overflow:auto;padding:0 14px 30px}.item{position:relative;border-bottom:1px solid #292929;padding:5px 0}.jump{display:block;width:100%;text-align:left;padding:15px 12px 17px;font-size:14px;line-height:1.58}.jump span{display:flex;align-items:center;gap:7px;font-size:13px;color:#aaa;margin:0 29px 9px 0}.jump svg{width:15px;height:16px;color:var(--gold);fill:currentColor}.jump div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.remove{position:absolute;right:6px;top:9px;opacity:0;color:#bbb;cursor:pointer}.item:hover .remove,.remove:focus{opacity:1}#close,.remove,#quote button{border-radius:50%;aspect-ratio:1;flex:none}.item:hover .jump{background:#262626}.remove:hover{background:transparent}.remove svg{width:16px;height:16px}.empty{margin:18vh auto;text-align:center;width:80%;color:#aaa;font-size:14px}.empty svg{width:30px;height:30px;margin-bottom:14px}.empty b{display:block;color:#eee;font-size:16px}
+#menu,#toast{position:fixed;z-index:7;display:flex;align-items:center;background:#252525;border:1px solid #434343;box-shadow:0 5px 22px #0009;border-radius:14px;padding:4px;font-size:14px;font-weight:500}#menu button{padding:9px 11px}#menu button:hover{background:#393939}#menu svg,#toast svg{width:17px;height:17px}#menu i{height:18px;width:1px;background:#484848;margin:0 2px}#menu:after{content:'';position:absolute;left:var(--tip);bottom:-5px;width:8px;height:8px;background:#252525;border:solid #434343;border-width:0 1px 1px 0;transform:rotate(45deg)}#menu.below:after{top:-5px;transform:rotate(225deg)}
+#toast{bottom:101px;left:50%;transform:translateX(-50%);gap:10px;padding:5px 8px 5px 16px;white-space:nowrap}#toast svg,#toast button{color:var(--gold)}#quote{display:flex;align-items:center;gap:8px;font-size:14px;color:#bbb;border-left:2px solid #aaa;margin:6px 6px 10px;padding-left:10px}#quote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+::selection{background:#214d84;color:white}::highlight(target){background:#77571e;color:white}[hidden]{display:none!important}
+@media(max-width:1110px){nav{position:fixed;inset:0 auto 0 0;background:#0a0a0a;z-index:6;box-shadow:10px 0 80px black;width:min(260px,100vw)}}
+@media(max-width:790px){aside{position:fixed;inset:0 0 0 auto;width:min(365px,93vw);box-shadow:-20px 0 100px #000}main header{gap:3px}#share{display:none}article{width:calc(100% - 40px);padding-top:8px}#composer{width:calc(100% - 24px)}.question{max-width:92%}.remove{opacity:1}.bar{gap:10px}.optional{display:none}#dock{padding-bottom:12px}}
+@media(hover:none){.remove{opacity:1}}
+aside{background:#050505}.item{border:0;padding:1px 0}.jump{padding:14px 10px}.jump span{color:#bbb}.jump svg,#toggle,#save svg,#toast svg,#toast button{color:white}#toggle,#outline{border-radius:50%}#toggle[aria-expanded=true],#outline[aria-expanded=true]{background:#1b1b1b}
+.gallery{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:4px;border-radius:17px;overflow:hidden;margin:20px 0}.gallery button{padding:0;border-radius:0;overflow:hidden;cursor:zoom-in}.gallery img{width:100%;height:100%;object-fit:cover}.gallery button:hover img{filter:brightness(1.12)}.gallery button:first-child{aspect-ratio:1.42}.second{grid-template-columns:repeat(3,1fr)}.third{grid-template-columns:1fr 1fr}dialog{padding:0;border:0;background:none;max-width:min(92vw,1000px);cursor:zoom-out}dialog img{display:block;width:100%;max-height:88vh;border-radius:18px}dialog::backdrop{background:#000d}
+blockquote,.dialogue{margin:20px 0;padding:3px 20px;border-left:3px solid #484848;color:#ddd}.dialogue b{font-size:14px;color:#aaa}.dialogue p{margin:2px 0}.dialogue em{display:block;color:#bbb;margin-bottom:18px}.dialogue em:last-child{margin:0}.palette{display:flex;gap:5px;text-align:center;font:clamp(10px,1.6vw,13px) monospace;color:#ccc;margin:22px 0}.palette>div{flex:1}.palette>div>div{height:90px;border-radius:9px;margin-bottom:8px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:11px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #292929}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:600}.checks label{display:block;margin:10px 0}.checks input{accent-color:white;width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}.checks label:has(:checked){color:#888;text-decoration:line-through}
+#scroll{margin-top:calc(-1 * var(--toolbar-height));padding-top:var(--toolbar-height);scroll-padding-top:84px}
+main header{position:relative;z-index:2}
+main::before,main::after{content:"";position:absolute;inset:0 0 auto;height:84px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+main::before{--blur:3px;--fade:linear-gradient(black 47%,transparent 100%);background:linear-gradient(#050505e6,#05050580 58%,transparent)}
+main::after{--blur:12px;--fade:linear-gradient(black 12%,transparent 83%);background:#05050580}
+#save svg:has(use),.jump span svg{width:16px;height:16px}
+#peek{--panel-width:clamp(310px,24vw,390px);flex:none;--duration:230ms}
+#peek[inert]{--duration:180ms;pointer-events:none}
+@media(min-width:791px){#peek[inert]{margin-right:calc(-1 * var(--panel-width))}}
+@media(max-width:790px){#peek[inert]{transform:translateX(105%);box-shadow:none}}
+@media(prefers-reduced-motion:no-preference){
+  #peek.motion{transition:margin-right var(--duration) cubic-bezier(.22,.7,.25,1),transform var(--duration) cubic-bezier(.22,.7,.25,1),box-shadow var(--duration) ease-out}
+}
+/* Side chat */
+::highlight(source){background:#29476a;color:#fff}
+#mainTab{min-width:0;display:flex;align-items:center;gap:6px;height:36px;padding:0 9px;border-radius:10px;font-size:15px;font-weight:510}
+#mainTab span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mainTab svg{width:12px;height:12px}
+#sideTab{flex:none;height:36px;display:flex;align-items:center;border-radius:10px;padding:0 4px 0 0;color:#bdbdbd;font-size:14px}
+#sideTab button{height:100%}
+#sideTab #dropTab{height:26px;width:26px;border-radius:50%}
+#dropTab svg{width:15px;height:15px}
+#sideTab:hover,#mainTab:hover{background:#1b1b1b}
+#sideTab button:hover{background:none;color:white}
+#sideTab #dropTab:hover{background:#414141}
+main.full #sideTab,main.minimised #mainTab{background:#272727;color:white}
+main.full :is(#scroll,#dock){visibility:hidden}
+main.full :is(#toggle,#outline,#share),main.full:before,main.full:after{display:none}
+#popSide{border-radius:50%}
+#side{position:absolute;bottom:96px;right:24px;z-index:3;display:flex;flex-direction:column;background:#181818;border:1px solid #393939;border-radius:22px;box-shadow:0 20px 80px #000a,0 3px 14px #0006;width:min(400px,calc(100% - 32px));height:min(520px,calc(100dvh - 158px));overflow:hidden;color:#eee;font-size:14px;line-height:1.52}
+#grip{display:flex;align-items:center;gap:3px;user-select:none;touch-action:none;cursor:grab;height:52px;padding:0 10px 0 17px;flex:none;font-weight:550}
+#grip:active{cursor:grabbing}
+#grip>span{margin-right:5px}
+#grip button,#unquote{width:31px;height:31px;color:#c9c9c9;border-radius:50%}
+#grip button svg{width:18px;height:18px}
+#side button:hover{background:#303030;color:white}
+#sideScroll{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#414141 transparent}
+#welcome{height:100%;min-height:124px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;gap:5px;padding:8px}
+#welcome svg{width:34px;height:34px;margin-bottom:6px}
+#welcome b{color:#fafafa;font-size:19px;font-weight:560}
+#sideBottom{padding:0 12px 12px;flex:none}
+#ideas{display:flex;gap:6px;flex-wrap:wrap;padding:4px 2px 12px}
+#ideas button{font-size:13px;font-weight:400;border-radius:19px;padding:7px 12px;border:1px solid #3d3d3d;color:#ddd}
+#sideForm{background:#2b2b2b;border:1px solid #393939;border-radius:20px;padding:11px 11px 9px}
+#reference{display:flex;align-items:center;width:fit-content;max-width:100%;background:#222;border:1px solid #464646;border-radius:10px;overflow:hidden}
+#source{min-width:0;font-size:13px;padding:7px 4px 7px 9px;border-radius:0}
+#refText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reference svg{width:15px;height:15px;color:#adadad}
+#unquote{flex:none;width:28px;height:28px}
+#prompt{font:inherit;font-size:15px;line-height:22px;color:inherit;background:none;border:0;outline:0;width:100%;display:block;resize:none;margin:10px 0 9px;padding:0 4px;max-height:88px}
+#prompt::placeholder{color:#aaa}
+#sessionHint{color:#a3a3a3;font-size:12px;padding-left:4px}
+#side #sendSide{background:white;color:#111;width:32px;height:32px;border-radius:50%}
+#side #sendSide:disabled{background:#484848;color:#909090;cursor:default}
+#messages{max-width:748px;margin:auto;padding:0 18px;overflow-wrap:anywhere;white-space:pre-wrap}
+#messages .question{padding:8px 14px;margin:12px 0 16px auto;background:#313131;border-radius:18px}
+#messages .add{color:#bdbdbd;font-size:12px;margin:7px 0 17px -7px;padding:6px 8px}
+.add svg{width:16px;height:16px}
+.citation{display:block;color:#bbb;border-left:2px solid #888;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding-left:8px;font-size:13px;margin:3px 0 7px}
+main.full #side{inset:54px 0 0;width:100%;height:auto;background:#050505;box-shadow:none;border:0;border-radius:0;font-size:16px;line-height:1.625}
+main.full #grip{display:none}
+main.full #sideBottom{width:min(768px,100%);margin:auto;padding-bottom:22px}
+main.full #sideForm{background:#1d1d1d}
+main.full #ideas{justify-content:center}
+main.full #welcome b{font-size:23px}
+main.full #messages{padding-top:16px}
+main{container-type:inline-size}
+@container (min-width:1010px){
+ main.float:not(.moved) #scroll{padding-right:420px}
+ main.float:not(.moved) #down{visibility:hidden}
+}
+@container (max-width:740px){
+ #side{right:10px;width:calc(100% - 20px);bottom:10px;height:min(490px,calc(100dvh - 88px))}
+ #mainTab{font-size:14px}
+ #sideTab{font-size:13px}
+ #sideTab button{gap:4px}
+ main.minimised #share{display:none}
+ #grip{cursor:default}
+}
+@media(max-width:450px){
+ #menu{font-size:12px;padding:2px}
+ #menu button{gap:4px;padding:9px 6px}
+ #menu svg{width:14px;height:14px}
+ #menu i{margin:0}
+ #menu button{white-space:nowrap}
+ main.minimised #outline{display:none}
+}
+@media(max-height:620px){#side{bottom:8px;height:calc(100dvh - 70px)}#ideas{padding-bottom:5px}#sessionHint{display:none}#welcome{min-height:100px}#welcome svg{width:24px;height:24px}}
+#mainDraft{flex:1;min-width:0;padding:0;resize:none;font:inherit;line-height:24px;outline:none;color:#eee;background:transparent;border:0;max-height:120px}
+#mainDraft::placeholder{color:#aaa}
+#composer:has(#mainDraft.multiline) .bar{align-items:flex-end}
+#composer:has(#mainDraft.multiline){padding-top:13px}
+#mainDraft.multiline{margin-bottom:5px}
+#prompt:focus-visible,#mainDraft:focus-visible{caret-color:#fff}
+@media(max-width:450px){#menu button{font-size:12px;gap:4px;padding:9px 5px}}
+
+#menu.transfer>:not(#transfer){display:none}
+#sideTab svg{width:17px;height:17px}
+#sideTab button{flex:none}
+#mainTab{flex:0 1 auto}
+#sideTab #openSide{white-space:nowrap}
+#mainTab[aria-pressed=false]{color:#bbb}
+@media(max-width:380px){#menu button{font-size:11px;padding:8px 4px}#menu svg{width:12px;height:12px}#menu{gap:0}#ideas button{font-size:12px;padding:6px 8px}}
+/* Only the playground exposes the feature controls. */
+#labButton{font-size:13px;font-weight:500;gap:7px;padding:7px 12px;color:#ded3ff;background:#201c2b;border:1px solid #3a314b;border-radius:22px}
+#labButton:hover,#labButton[aria-expanded=true]{background:#342b45}
+#labButton svg{width:16px;height:16px}
+#lab{position:fixed;z-index:15;top:52px;width:min(304px,calc(100vw - 20px));padding:10px;border-radius:18px;background:#1c1c1c;border:1px solid #383838;box-shadow:0 15px 60px #0009;font-size:14px;line-height:1.4;user-select:none;max-height:calc(100dvh - 62px);overflow:auto}
+#lab h2{font-size:15px;margin:6px 8px;font-weight:600}
+#lab p{font-size:13px;color:#aaa;margin:4px 8px 12px}
+#lab [role=switch]{display:flex;width:100%;justify-content:start;gap:11px;padding:11px 9px}
+#lab [role=switch]::after{content:'';margin-left:auto;border-radius:22px;width:32px;height:19px;background:radial-gradient(circle at 9.5px 50%,white 6.5px,transparent 7.5px),#555}
+#lab [aria-checked=true]::after{background:radial-gradient(circle at 22.5px 50%,white 6.5px,transparent 7.5px),#9674e6}
+#lab .presets{display:flex;gap:6px;margin:10px 5px 3px}
+#lab .presets button{font-size:13px;flex:1;background:#292929}
+#lab .presets button:hover{background:#393939}
+#lab .presets button[aria-pressed=true]{color:#dbcaff;background:#392f4d}
+@container(max-width:860px){#labButton span{display:none}#labButton{padding:8px}}
+@container(max-width:440px){main.minimised:has(#labButton:not([hidden])) #mainTab span:last-child{display:none}#mainTab{padding-inline:4px}}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0"><defs><symbol id="codex-icon-bookmark-light-16" viewBox="0 0 16 16"><path d="M6.988 11.763a2.02 2.02 0 0 1 2.024 0l2 1.15a.972.972 0 0 0 1.463-.838V4.8A2.267 2.267 0 0 0 10.2 2.525H5.8A2.267 2.267 0 0 0 3.525 4.8v7.275a.972.972 0 0 0 1.462.838zm6.537.312c0 1.55-1.687 2.525-3.037 1.75l-2-1.15a.97.97 0 0 0-.975 0l-2 1.15c-1.35.775-3.038-.2-3.038-1.75V4.8A3.324 3.324 0 0 1 5.8 1.475h4.4A3.324 3.324 0 0 1 13.525 4.8z"/></symbol><symbol id="codex-icon-bookmark-light-20" viewBox="0 0 20 20"><path d="M8.922 14.578a2.21 2.21 0 0 1 2.156 0l3.25 1.875a.829.829 0 0 0 1.25-.719V5.297a2.127 2.127 0 0 0-2.125-2.125H6.547a2.127 2.127 0 0 0-2.125 2.125v10.437a.829.829 0 0 0 1.25.72zm8 1.156c0 1.672-1.813 2.704-3.25 1.875l-3.25-1.875a.9.9 0 0 0-.844 0l-3.25 1.875c-1.437.828-3.25-.203-3.25-1.875V5.297a3.48 3.48 0 0 1 3.469-3.469h6.906a3.48 3.48 0 0 1 3.469 3.469z"/></symbol><symbol id="codex-icon-trash-light-16" viewBox="0 0 16 16"><path d="M6.663 6.813c.3 0 .524.225.524.525v3.337a.52.52 0 0 1-.525.525.53.53 0 0 1-.525-.525V7.338c0-.3.238-.525.525-.525M9.338 6.813a.52.52 0 0 1 .525.525v3.337a.53.53 0 0 1-.525.525.52.52 0 0 1-.525-.525V7.338c0-.3.224-.525.524-.525"/><path fill-rule="evenodd" d="M8 1.25a3.19 3.19 0 0 1 3.175 2.888h2.488c.287 0 .525.237.525.525a.52.52 0 0 1-.525.525h-.488l-.475 6.987a2.53 2.53 0 0 1-2.525 2.363H5.838a2.52 2.52 0 0 1-2.525-2.35l-.475-7h-.5a.513.513 0 0 1-.525-.525.52.52 0 0 1 .525-.525h2.487A3.19 3.19 0 0 1 8 1.25M4.363 12.113c.05.775.687 1.375 1.474 1.375h4.338c.788 0 1.425-.6 1.475-1.375l.463-6.925H3.888zM8 2.3c-1.075 0-1.975.8-2.112 1.838h4.225A2.13 2.13 0 0 0 8 2.3" clip-rule="evenodd"/></symbol><symbol id="codex-icon-trash-light-20" viewBox="0 0 20 20"><path d="M8.328 8.5c.375 0 .672.297.672.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.656-.672M11.672 8.5c.36 0 .656.297.656.672v4.172a.664.664 0 1 1-1.328 0V9.172c0-.375.297-.672.672-.672"/><path fill-rule="evenodd" d="M10 1.594a3.985 3.985 0 0 1 3.969 3.578h3.11a.664.664 0 1 1 0 1.328h-.61l-.547 8.719a3.18 3.18 0 0 1-3.172 2.969H7.266a3.16 3.16 0 0 1-3.157-2.954L3.531 6.5h-.61a.664.664 0 1 1 0-1.328h3.11A3.985 3.985 0 0 1 10 1.594M5.438 15.14a1.83 1.83 0 0 0 1.828 1.718h5.484c.969 0 1.781-.75 1.844-1.718L15.14 6.5H4.859zM10 2.938a2.66 2.66 0 0 0-2.625 2.234h5.25A2.66 2.66 0 0 0 10 2.938" clip-rule="evenodd"/></symbol><symbol id="codex-icon-sidebar-light-20" viewBox="0 0 20 20" fill-rule="evenodd" clip-rule="evenodd"><path d="M14.5 2.875a3.67 3.67 0 0 1 3.672 3.672v6.906a3.67 3.67 0 0 1-3.672 3.672h-9a3.67 3.67 0 0 1-3.672-3.672V6.547A3.67 3.67 0 0 1 5.5 2.875zM8.172 15.797H14.5a2.327 2.327 0 0 0 2.328-2.344V6.547A2.327 2.327 0 0 0 14.5 4.203H8.172zM5.5 4.203a2.327 2.327 0 0 0-2.328 2.344v6.906A2.327 2.327 0 0 0 5.5 15.797h1.328V4.203z"/></symbol>
+<symbol id="codex-icon-magnifying-glass-lg-light-20" viewBox="0 0 20 20" fill-rule="evenodd" clip-rule="evenodd"><path d="M9.156 2.375c3.703 0 6.719 3 6.719 6.719 0 1.625-.594 3.11-1.562 4.281l3.25 3.234a.7.7 0 0 1 0 .953.68.68 0 0 1-.938 0l-3.25-3.25a6.76 6.76 0 0 1-4.219 1.485c-3.703 0-6.703-3-6.703-6.703 0-3.719 3-6.719 6.703-6.719m0 1.328a5.38 5.38 0 0 0-5.375 5.39 5.375 5.375 0 1 0 10.75 0 5.38 5.38 0 0 0-5.375-5.39"/></symbol>
+<symbol id="codex-icon-folder-light-16" viewBox="0 0 16 16" fill-rule="evenodd" clip-rule="evenodd"><path d="M5.6 2.2c.35 0 .7.1 1 .3l1.325.888c.138.1.313.15.475.15h3.8A2.26 2.26 0 0 1 14.463 5.8v5.663a2.33 2.33 0 0 1-2.326 2.337H3.862a2.33 2.33 0 0 1-2.325-2.337V4.538A2.33 2.33 0 0 1 3.862 2.2zm7.938 5.6H2.463v3.663c0 .775.625 1.4 1.4 1.4h8.275c.775 0 1.4-.625 1.4-1.4zM2.463 6.863h11.075V5.8c0-.737-.6-1.337-1.338-1.337H8.4c-.35 0-.7-.1-1-.3l-1.325-.888a.9.9 0 0 0-.475-.137H3.862c-.775 0-1.4.625-1.4 1.4z"/></symbol>
+<symbol id="codex-icon-chat-bubble-light-16" viewBox="0 0 16 16"><path d="M13.475 8c0-2.812-2.425-5.137-5.475-5.137S2.525 5.188 2.525 8c0 1.138.45 1.888 1.025 3.013a.67.67 0 0 1 .063.437l-.275 1.188 1.287-.326.113-.024c.074 0 .15 0 .224.024l.113.038.362.175c.85.375 1.65.613 2.563.613 3.05 0 5.475-2.325 5.475-5.138m1.05 0c0 3.45-2.95 6.188-6.525 6.188-1.212 0-2.237-.363-3.25-.826l-1.762.45a.662.662 0 0 1-.813-.774l.375-1.676c-.512-1-1.075-1.975-1.075-3.362 0-3.45 2.95-6.188 6.525-6.188S14.525 4.55 14.525 8"/></symbol>
+<symbol id="codex-icon-arrow-up-open-base-light-20" viewBox="0 0 20 20"><path d="M16.672 10.172a.66.66 0 0 1 .656.656v3.375a3.134 3.134 0 0 1-3.125 3.125H5.797a3.134 3.134 0 0 1-3.125-3.125v-3.375a.664.664 0 0 1 1.328 0v3.375C4 15.188 4.813 16 5.797 16h8.406c.985 0 1.797-.812 1.797-1.797v-3.375c0-.36.297-.656.672-.656"/><path d="M9.313 3.078a1.126 1.126 0 0 1 1.374 0l.079.078 3.25 3.25a.68.68 0 0 1 0 .938.65.65 0 0 1-.938 0l-2.406-2.407v6.938a.667.667 0 0 1-.672.672.677.677 0 0 1-.672-.672V4.938L6.922 7.344a.65.65 0 0 1-.938 0 .68.68 0 0 1 0-.938l3.25-3.25z"/></symbol>
+<symbol id="codex-icon-chevron-down-md-light-12" viewBox="0 0 12 12"><path d="M8.719 4.716a.39.39 0 0 1 .562 0c.16.159.16.412 0 .572L6.46 8.109a.65.65 0 0 1-.918 0L2.719 5.288a.4.4 0 0 1 0-.572.39.39 0 0 1 .562 0L6 7.434z"/></symbol>
+<symbol id="codex-icon-chat-bubble-plus-light-20" viewBox="0 0 20 20"><path d="M9.984 6.75a.66.66 0 0 1 .657.656v1.938h1.937a.664.664 0 1 1 0 1.328h-1.937v1.937a.664.664 0 1 1-1.328 0v-1.937H7.375a.664.664 0 0 1 0-1.328h1.938V7.406c0-.36.296-.656.671-.656"/><path fill-rule="evenodd" d="M10 2.25c4.469 0 8.172 3.438 8.172 7.75 0 4.313-3.703 7.75-8.172 7.75-1.516 0-2.797-.453-4.062-1.047l-2.204.578a.827.827 0 0 1-1.015-.984l.453-2.094c-.64-1.25-1.344-2.469-1.344-4.203 0-4.312 3.703-7.75 8.172-7.75m0 1.328c-3.812 0-6.828 2.906-6.828 6.422 0 1.406.562 2.344 1.281 3.766.078.171.11.359.063.546l-.329 1.47 1.594-.407.14-.016a1 1 0 0 1 .298.016l.125.063.468.203c1.063.468 2.047.78 3.188.78 3.813 0 6.828-2.905 6.828-6.421S13.813 3.578 10 3.578" clip-rule="evenodd"/></symbol>
+<symbol id="codex-icon-arrow-up-right-arrow-down-left-sm-light-20" viewBox="0 0 20 20"><path d="M7.89 11.188a.65.65 0 0 1 .938 0 .65.65 0 0 1 0 .937l-3.047 3.047h2.547a.664.664 0 1 1 0 1.328H4.266a.767.767 0 0 1-.766-.766v-4.062a.664.664 0 0 1 1.328 0v2.578zM15.734 3.5c.422 0 .766.344.766.766v4.062a.664.664 0 1 1-1.328 0V5.766l-3.063 3.062a.68.68 0 0 1-.937 0 .67.67 0 0 1 0-.953l3.047-3.047h-2.547a.664.664 0 1 1 0-1.328z"/></symbol>
+<symbol id="codex-icon-pop-out-window-light-16" viewBox="0 0 16 16" fill-rule="evenodd" clip-rule="evenodd"><path d="M10.663 2.138c1.4 0 2.524 1.137 2.524 2.525V7.55a1.856 1.856 0 0 1 1.338 1.788V12a1.867 1.867 0 0 1-1.862 1.863h-4c-.838 0-1.55-.563-1.776-1.338H4A2.52 2.52 0 0 1 1.475 10V4.663A2.526 2.526 0 0 1 4 2.137zm-2 6.387c-.438 0-.8.363-.8.813V12c0 .45.362.813.8.813h4a.81.81 0 0 0 .812-.813V9.338a.81.81 0 0 0-.812-.813zM4 3.188c-.812 0-1.475.662-1.475 1.475V10c0 .813.663 1.475 1.475 1.475h2.813V9.338c0-1.026.825-1.863 1.85-1.863h3.474V4.662a1.47 1.47 0 0 0-1.475-1.475z"/></symbol>
+</defs></svg>
+<nav hidden id="history" aria-label="Chat history"><header><span aria-label="ChatGPT" role="img"><svg class="wordmark" aria-hidden="true" width="357" height="62" viewBox="0 0 357 62" fill="none" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" data-no-autosize="true"><title>ChatGPT</title><path d="M30.8694 50.7428C19.9894 50.7428 12.4244 42.4978 12.4244 31.1078C12.4244 19.7178 19.9894 11.4728 30.6994 11.4728C38.5194 11.4728 44.5544 16.0628 46.3394 21.6728H58.4944C56.3694 9.43281 44.8944 0.507812 30.5294 0.507812C13.2744 0.507812 0.609375 14.1928 0.609375 31.1078C0.609375 48.0228 12.9344 61.7078 30.6144 61.7078C45.2344 61.7078 56.4544 52.9528 58.7494 40.5428H46.6794C44.6394 46.2378 38.6894 50.7428 30.8694 50.7428Z" fill="currentColor"></path><path d="M88.586 17.5094C82.976 17.5094 78.556 19.9744 76.091 23.3744V1.35938H65.041V60.8594H76.091V37.9944C76.091 31.3644 79.661 27.0294 85.441 27.0294C90.711 27.0294 93.686 31.1094 93.686 36.8044V60.8594H104.736V35.0194C104.736 24.4794 98.276 17.5094 88.586 17.5094Z" fill="currentColor"></path><path d="M150.04 33.1478C150.04 23.4578 143.41 17.5078 131.17 17.5078C121.14 17.5078 113.15 23.1178 111.79 31.2778H122.925C123.775 28.4728 126.835 26.2628 131.085 26.2628C136.61 26.2628 139.245 29.1528 139.245 34.1678V34.4228L128.45 35.3578C117.145 36.2928 110.855 40.8828 110.855 49.5528C110.855 56.8628 117.145 61.7078 125.9 61.7078C131.765 61.7078 137.46 59.4128 139.84 55.5878C139.84 57.4578 140.01 59.1578 140.35 60.8578H150.635C150.21 58.1378 150.04 54.9928 150.04 51.3378V33.1478ZM139.245 43.2628C139.245 48.2778 135.505 53.3778 127.94 53.3778C123.86 53.3778 121.65 51.4228 121.65 48.5328C121.65 45.3878 123.775 43.4328 128.535 43.0078L139.245 42.0728V43.2628Z" fill="currentColor"></path><path d="M173.245 4.58984H162.195V18.3598H153.355V27.2848H162.195V48.1948C162.195 56.2698 166.36 60.8598 175.285 60.8598H184.125V51.6798H178.515C174.775 51.6798 173.245 50.4048 173.245 46.9198V27.2848H184.125V18.3598H173.245V4.58984Z" fill="currentColor"></path><path d="M239.033 29.0678H219.993V38.5878H236.228C235.123 46.4928 227.728 51.2528 219.483 51.2528C207.583 51.2528 200.613 42.4978 200.613 31.1078C200.613 19.7178 208.433 11.3878 219.143 11.3878C226.453 11.3878 232.403 15.6378 233.933 20.3978H246.088C243.793 8.58281 232.913 0.507812 218.973 0.507812C201.803 0.507812 189.053 14.3628 189.053 31.1928C189.053 48.0228 200.783 61.7078 218.293 61.7078C226.283 61.7078 233.508 58.1378 236.738 53.2928V60.8578H246.598V36.6328C246.598 31.7878 243.878 29.0678 239.033 29.0678Z" fill="currentColor"></path><path d="M281.703 1.35938H255.354V60.8594H266.573V38.5044H281.789C293.519 38.5044 301.849 31.6194 301.849 20.0594C301.849 8.49937 293.518 1.35938 281.703 1.35938ZM280.939 28.6444H266.573V11.5594H280.939C286.719 11.5594 290.458 14.8744 290.458 20.0594C290.458 25.2444 286.719 28.6444 280.939 28.6444Z" fill="currentColor"></path><path d="M304.652 1.35938V11.5594H324.967V60.8594H336.187V11.5594H356.587V1.35938H304.652Z" fill="currentColor"></path></svg></span><div class="space"></div><button id="search" aria-label="Search chats" data-i="search" aria-expanded="false" aria-controls="filter"></button><button id="collapse" aria-label="Close sidebar" data-i="panel"></button></header>
+<input id="filter" type="search" placeholder="Search chats and projects" aria-label="Search chats and projects" hidden>
+<div id="links"><div id="shortcuts">
+<div class="row"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8.16675 2.50127C8.53391 2.50127 8.83161 2.7992 8.83179 3.16631C8.83179 3.53358 8.53402 3.83135 8.16675 3.83135H5.83374C4.72836 3.83135 3.83197 4.72797 3.83179 5.8333V14.1663C3.83179 15.2718 4.72825 16.1683 5.83374 16.1683H14.1667C15.2722 16.1683 16.1687 15.2718 16.1687 14.1663V11.8333C16.1689 11.4662 16.4666 11.1683 16.8337 11.1683C17.2007 11.1684 17.4986 11.4663 17.4988 11.8333V14.1663C17.4988 16.0063 16.0068 17.4983 14.1667 17.4983H5.83374C3.99371 17.4983 2.50171 16.0063 2.50171 14.1663V5.8333C2.50189 3.99343 3.99382 2.50127 5.83374 2.50127H8.16675Z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M13.4265 3.10381C14.3857 2.15908 15.9276 2.16466 16.8796 3.11651C17.8339 4.07106 17.8372 5.61827 16.8865 6.57647L11.7244 11.7786C11.3005 12.2058 10.7622 12.5027 10.1746 12.6321L7.78784 13.1565C7.20661 13.2842 6.6889 12.766 6.81714 12.1849L7.34253 9.80498C7.47294 9.21426 7.77197 8.67391 8.20288 8.24932L13.4265 3.10381ZM15.9392 4.05694C15.5038 3.62172 14.7988 3.61907 14.3601 4.05108L9.13647 9.19659C8.88861 9.44077 8.71644 9.75138 8.64136 10.0911L8.28979 11.6849L9.88843 11.3333C10.2265 11.2588 10.5362 11.0878 10.78 10.8421L15.9421 5.63897C16.3769 5.20075 16.3756 4.49352 15.9392 4.05694Z"></path></svg>New chat</div>
+<div class="row"><svg aria-hidden="true" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7.17188 7.89063c0.60937 0 1.1875 0.21875 1.625 0.60937 0.14062 0.125 0.21875 0.3125 0.21875 0.5 0 0.35938-0.29688 0.65625-0.67188 0.65625-0.15625 0-0.3125-0.04687-0.4375-0.15625-0.1875-0.17187-0.4375-0.28125-0.73437-0.28125-0.0625 0-0.125 0.01563-0.20313 0.03125-0.35937 0.0625-0.65625 0.28125-0.79687 0.54688-0.125 0.23437-0.34375 0.35937-0.59375 0.35937-0.35938 0-0.65625-0.3125-0.65625-0.67187 0-0.10938 0.03125-0.21875 0.07812-0.3125 0.4375-0.79688 1.28125-1.28125 2.17188-1.28125z" fill="currentColor"></path> <path d="M12.57813 6.6875c0.60937 0 1.1875 0.21875 1.625 0.60938 0.14062 0.125 0.21875 0.3125 0.21875 0.5 0 0.15625-0.0625 0.3125-0.17188 0.4375-0.125 0.14062-0.3125 0.21875-0.5 0.21875-0.15625 0-0.3125-0.04688-0.4375-0.15625-0.1875-0.17188-0.4375-0.28125-0.73437-0.28125-0.0625 0-0.125 0.01562-0.20313 0.03125-0.35937 0.0625-0.65625 0.28125-0.79687 0.54687-0.125 0.21875-0.35938 0.34375-0.59375 0.34375-0.35938 0-0.65625-0.29687-0.65625-0.65625 0-0.10937 0.03125-0.21875 0.07812-0.32812 0.4375-0.78125 1.28125-1.26563 2.17188-1.26563z" fill="currentColor"></path> <path d="M8.90625 1.42188c1.09375 0 2.07813 0.4375 2.875 1.15625 0.3125-0.0625 0.64063-0.09375 0.96875-0.09375 1.21875 0 2.51563 0.45312 3.42188 1.34375 0.89062 0.90625 1.34375 2.07812 1.34375 3.25 0 0.3125-0.03125 0.625-0.09375 0.9375 0.73437 0.82812 1.15625 1.90625 1.15625 3.04687 0 1.98438-1.26563 3.73438-3.15625 4.35938-0.60938 1.89062-2.375 3.15625-4.35938 3.15625-1.14062 0-2.21875-0.42188-3.04687-1.15625-0.3125 0.0625-0.625 0.09375-0.9375 0.09375-2.53125 0-4.59375-2.0625-4.59375-4.59375 0-0.3125 0.03125-0.625 0.09375-0.9375-0.73438-0.82813-1.15625-1.90625-1.15625-3.04688 0-1.98437 1.26562-3.75 3.15625-4.35937 0.46875-1.42188 1.60937-2.59375 3.17187-3 0.39063-0.10938 0.78125-0.15625 1.15625-0.15625zM8.90625 2.75c-0.26562 0-0.53125 0.03125-0.8125 0.10938-1.20312 0.32812-2.0625 1.26562-2.34375 2.40625l-0.09375 0.39062-0.39062 0.09375c-1.48438 0.35938-2.51563 1.67188-2.51563 3.1875 0 0.90625 0.375 1.76563 1.03125 2.375l0.29688 0.28125c-0.15625 0.48438-0.26563 0.8125-0.26563 1.32813 0 1.79687 1.46875 3.26562 3.26563 3.26562 0.51562 0 0.84375-0.10937 1.32812-0.26562l0.28125 0.29687c0.60938 0.65625 1.46875 1.03125 2.375 1.03125 0.28125 0 0.5625-0.03125 0.85938-0.10937 1.1875-0.32813 2.04687-1.26563 2.32812-2.40625l0.09375-0.39063 0.39063-0.09375c1.48437-0.35937 2.51562-1.67187 2.51562-3.1875 0-0.90625-0.375-1.76562-1.01562-2.375l-0.29688-0.28125c0.14063-0.48437 0.25-0.8125 0.25-1.32812 0-0.82813-0.32812-1.67188-0.95312-2.29688-0.64063-0.64062-1.59375-0.96875-2.48438-0.96875-0.34375 0-0.67187 0.04688-0.98437 0.14063l-0.39063 0.125-0.28125-0.29688c-0.625-0.65625-1.35937-1.03125-2.1875-1.03125z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"></path></svg>Dot</div>
+<div class="row"><svg aria-hidden="true" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg"><defs><mask id="spaces-light-20-_r_9r3_-back" maskUnits="userSpaceOnUse" x="-1" y="-1" width="22" height="23"><path d="M-1-1h22v23H-1z" fill="white"></path><rect x="1.66016" y="3.46295" width="13.6636" height="3.94167" transform="rotate(-3.9429 1.66016 3.46295)" fill="black"></rect><rect x="16.127" y="4.28009" width="13.6636" height="13.3934" transform="rotate(86.1575 16.127 4.28009)" fill="black"></rect></mask></defs><g transform="translate(2 1.88) scale(.8)"><rect x="6.37022" y="0.415331" width="12.67" height="14.67" rx="2.835" transform="rotate(5.30338 6.37022 0.415331)" fill="none" stroke="currentColor" stroke-width="1.6625" mask="url(#spaces-light-20-_r_9r3_-back)"></rect><path fill-rule="evenodd" clip-rule="evenodd" d="M9.36653 4.44879C10.204 4.39334 11.0297 4.6727 11.6611 5.22566L13.6497 6.96724C14.2811 7.52028 14.6668 8.3019 14.7223 9.13941L15.2044 16.4213C15.3197 18.1653 13.9994 19.6731 12.2553 19.7885L4.77171 20.284C3.02766 20.3994 1.52014 19.0789 1.4045 17.3349L0.798928 8.18797C0.683455 6.44381 2.00381 4.93624 3.74797 4.82076L9.36653 4.44879ZM3.83583 6.14794C2.82461 6.21488 2.05915 7.08888 2.1261 8.10011L2.73168 17.2471C2.79879 18.2581 3.67273 19.0238 4.68385 18.9568L12.1675 18.4614C13.1786 18.3944 13.944 17.5203 13.8772 16.5092L13.4807 10.5203L11.2346 10.669C9.9498 10.7541 8.83885 9.78097 8.75366 8.49616L8.57741 5.83402L3.83583 6.14794ZM10.0808 8.40829C10.1175 8.96017 10.5949 9.37841 11.1468 9.34187L13.3909 9.1933C13.3508 8.72067 13.1309 8.28085 12.7734 7.96774L10.7849 6.22616C10.5343 6.00673 10.2306 5.86301 9.90839 5.80365L10.0808 8.40829Z" fill="currentColor" stroke="currentColor" stroke-width=".3325" stroke-linejoin="round"></path></g></svg>Space</div>
+<div class="row"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.3123 1.85547C15.2771 1.85547 18.391 5.73725 18.0809 10.1797C17.9647 11.8429 17.0564 13.0834 15.8231 13.5879C14.7326 14.0337 13.47 13.8674 12.4461 13.0293C11.7934 13.5786 11.0359 13.9386 10.2449 14.0049C9.32652 14.0816 8.42804 13.757 7.70197 13.0029L7.66389 12.9639C7.642 12.9408 7.61006 12.9054 7.57014 12.8633C7.49037 12.7791 7.3782 12.6616 7.24982 12.5264C6.99227 12.2551 6.66818 11.9143 6.40217 11.6367L6.34357 11.5684C6.06899 11.2168 6.099 10.707 6.42756 10.3906L6.63459 10.1904L5.89533 9.4209C5.64063 9.15629 5.64831 8.73517 5.91291 8.48047C6.17753 8.22606 6.59874 8.23452 6.85334 8.49902L7.59357 9.26758L9.38557 7.54297L8.64533 6.77344C8.39063 6.50883 8.39831 6.08771 8.66291 5.83301C8.92752 5.57835 9.34866 5.58697 9.60334 5.85156L10.3436 6.62012L10.5604 6.41309C10.9126 6.07453 11.4734 6.08657 11.8104 6.44043L13.1072 7.80371C13.8503 8.56878 14.1444 9.47864 14.0252 10.3955C13.9486 10.9833 13.7041 11.5416 13.3485 12.0479C13.9958 12.5468 14.7208 12.6019 15.3192 12.3574C16.0315 12.0661 16.6687 11.3039 16.7537 10.0869C17.0141 6.35655 14.4499 3.18555 10.3123 3.18555C6.6529 3.18579 3.49073 5.98227 3.24494 9.50195C2.97008 13.4404 5.75621 16.7634 9.99787 16.7637C11.4792 16.7637 12.9444 16.412 13.9949 15.668C14.2945 15.4561 14.7094 15.527 14.9217 15.8262C15.134 16.1259 15.0632 16.5416 14.7635 16.7539C13.4191 17.7061 11.6557 18.0938 9.99787 18.0938C4.9396 18.0934 1.5924 14.0706 1.91779 9.40918C2.21615 5.13666 6.01184 1.85571 10.3123 1.85547ZM7.67072 11.04C7.8573 11.2357 8.04954 11.4365 8.21369 11.6094C8.34275 11.7453 8.45587 11.8647 8.53596 11.9492C8.57591 11.9914 8.60776 12.0257 8.62971 12.0488L8.66389 12.084C9.12159 12.5574 9.62959 12.7208 10.1336 12.6787C10.6588 12.6348 11.2424 12.3601 11.785 11.8379C12.3336 11.3098 12.6385 10.7414 12.7059 10.2246C12.77 9.7323 12.6301 9.21889 12.1502 8.72656L12.1444 8.7207L11.1571 7.68457L7.67072 11.04Z" fill="currentColor"></path></svg>Plugins</div>
+<div class="row"><svg aria-hidden="true" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7.875 5.82813c0-1.125-0.90625-2.03125-2.04687-2.03125-1.125 0-2.03125 0.90625-2.03125 2.03125 0 1.14062 0.90625 2.04687 2.03125 2.04687 1.14062 0 2.04687-0.90625 2.04687-2.04687zM9.20313 5.82813c0 1.875-1.5 3.375-3.375 3.375-1.85938 0-3.375-1.5-3.375-3.375 0-1.85938 1.51562-3.375 3.375-3.375 1.875 0 3.375 1.51562 3.375 3.375z" fill="currentColor"></path> <path d="M7.875 14.15625c0-1.125-0.90625-2.03125-2.04687-2.03125-1.125 0-2.03125 0.90625-2.03125 2.03125 0 1.14063 0.90625 2.04688 2.03125 2.04688 1.14062 0 2.04687-0.90625 2.04687-2.04688zM9.20313 14.15625c0 1.875-1.5 3.375-3.375 3.375-1.85938 0-3.375-1.5-3.375-3.375 0-1.85937 1.51562-3.35937 3.375-3.35937 1.875 0 3.375 1.5 3.375 3.35937z" fill="currentColor"></path> <path d="M16.20313 5.82813c0-1.125-0.90625-2.03125-2.03125-2.03125-1.14063 0-2.04688 0.90625-2.04688 2.03125 0 1.14062 0.90625 2.04687 2.04688 2.04687 1.125 0 2.03125-0.90625 2.03125-2.04687zM17.54688 5.82813c0 1.875-1.51563 3.375-3.375 3.375-1.875 0-3.375-1.5-3.375-3.375 0-1.85938 1.5-3.375 3.375-3.375 1.85937 0 3.375 1.51562 3.375 3.375z" fill="currentColor"></path> <path d="M16.20313 14.15625c0-1.125-0.90625-2.03125-2.03125-2.03125-1.14063 0-2.04688 0.90625-2.04688 2.03125 0 1.14063 0.90625 2.04688 2.04688 2.04688 1.125 0 2.03125-0.90625 2.03125-2.04688zM17.54688 14.15625c0 1.875-1.51563 3.375-3.375 3.375-1.875 0-3.375-1.5-3.375-3.375 0-1.85937 1.5-3.35937 3.375-3.35937 1.85937 0 3.375 1.5 3.375 3.35937z" fill="currentColor"></path></svg>More</div>
+</div><div id="noResults" hidden>No results</div></div><footer><div class="avatar">JD</div><div>Jamie Demo<br><small>Plus</small></div></footer>
+<div id="resizeNav" role="separator" tabindex="0" aria-label="Resize chat history" aria-controls="history" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="420" aria-valuenow="260" title="Drag to resize or double-click to reset"></div></nav>
+<main>
+<header><button id="expand" data-i="panel" aria-label="Open sidebar"></button><button id="mainTab"><span>Lisbon weekend</span><span data-i="titleChevron"></span></button>
+<div id="sideTab" hidden><button id="openSide" data-i="sideBubble">Side chat</button><button id="dropTab" title="Close side chat" aria-label="Close side chat" data-i="x"></button></div>
+<div class="space"></div><button id="labButton" hidden aria-label="Playground settings" aria-controls="lab" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M2 6h3m5 0h8M2 14h8m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg><span>Playground</span></button><button id="popSide" title="Return to floating window" aria-label="Return to floating window" data-i="pop" hidden></button><span id="share" title="Share" aria-label="Share" role="img" data-i="share"></span><button id="toggle" title="Bookmarks" aria-label="Bookmarks" aria-controls="peek" data-i="bookLarge"></button><button id="outline" aria-controls="peek" title="Conversation outline" aria-label="Conversation outline" data-i="list"></button></header>
+<div id="scroll"><article>
+<div class="question">I have three days in Lisbon. Can you plan a relaxed weekend with good food, a little art and plenty of time to wander?</div>
+<p>I’d give each day its own neighbourhood. That way you can stop for a coffee, follow a side street or stay for a second helping without falling behind.</p>
+<h3>Day 1 · Alfama and the old town</h3>
+<p>Start at the top of the hill and work your way down to the river. The light is especially good in the morning, when the rooftops are still in shadow.</p>
+<ul><li><b>Morning.</b> Pick up a coffee and a custard tart on your way to the Santa Luzia viewpoint.</li><li><b>Lunch.</b> Look for a small tasca with a handwritten menu. Try the grilled fish and a tomato salad.</li><li><b>Evening.</b> Take the long way down to the waterfront and watch the ferries cross the Tagus.</li></ul>
+<p id="sample">Leave the last hour before sunset completely unplanned. Some of the best views in Alfama are at the ends of ordinary streets.</p>
+<div class="gallery"></div><h3>Day 2 · A slow morning in Belém</h3>
+<p>Start with warm pastéis de nata dusted with cinnamon. Order two and eat the first one while the pastry is still crisp.</p>
+<ul><li><b>Morning.</b> Visit the cloisters at Jerónimos Monastery, then take a break in the gardens across the street.</li><li><b>Afternoon.</b> Walk along the river to MAAT. Even if you skip the galleries, it’s worth walking up to the roof for the view.</li><li><b>Evening.</b> Head back to the centre for dinner. Share a few small plates and save room for dessert.</li></ul>
+<h3>Day 3 · Gardens and galleries</h3>
+<p>Spend your last day around Príncipe Real and Chiado. There’s enough here for a full day, but everything is close enough to take at your own pace.</p>
+<ul><li><b>Morning.</b> Find a bench under the big cedar in Jardim do Príncipe Real and spend half an hour people-watching.</li><li><b>Lunch.</b> Pick a terrace on a quiet square and order a bowl of caldo verde with bread.</li><li><b>Afternoon.</b> Browse the print shops and galleries on your way towards Chiado. A small local print makes a lovely souvenir.</li></ul>
+<p>For a final stop, walk over to the São Pedro de Alcântara viewpoint. You’ll be looking back across the valley at the streets you explored on day one.</p>
+<div class="actions"></div>
+<div class="question">What if it rains on Saturday? I’d love a backup plan that still feels local.</div>
+<h3>A rainy afternoon in Lisbon</h3>
+<p>Swap the riverside walk for the National Tile Museum. The blue and white panorama of Lisbon is a wonderful way to see how the waterfront looked centuries ago.</p>
+<p>Make a little game of looking for details you recognise from your walk. Notice the boats, the shape of the hills and the towers along the river.</p>
+<h3>Where to take a break</h3>
+<p>Duck into a neighbourhood bakery and ask for a <b>galão</b>, a milky coffee served in a tall glass. Pair it with a slice of orange cake and a window seat.</p>
+<p>If the rain clears, take a short walk around the nearest square. The patterned paving stones look especially beautiful after a shower.</p>
+<div class="actions"></div>
+<div class="question">I’d love to come home with a little sketchbook of the trip. What should I draw?</div>
+<h3>Three sketches to bring home</h3>
+<p>Give yourself a two-page spread each day. Use the left page for the place and the right page for something small you could hold in your hand.</p>
+<div class="gallery second"></div>
+<ol><li><b>Alfama.</b> Draw the roofline in a single stroke. Let the chimneys interrupt it. On the opposite page, draw your coffee cup from above, ring stain and all.</li>
+<li><b>Belém.</b> Start with a horizontal line for the river. Add the bridge, a passing boat and the little wake it leaves behind. Save the facing page for the paper bag from the bakery.</li>
+<li><b>Chiado.</b> Find a tiled doorway. Draw one tile carefully, then repeat just enough of the pattern to suggest the rest of the wall.</li></ol>
+<blockquote>When you finish a sketch, write down one sound you could hear while you were drawing it.</blockquote>
+<p>A tram rounding a corner, spoons clinking in a café, a gull over the water. That one detail can bring a whole afternoon back.</p>
+<div class="actions"></div>
+<div class="question">I only want to pack five coloured pencils. Which ones?</div>
+<h3>A pocket palette</h3>
+<p>These five shades will carry you from the early morning shadows to the last bit of colour on the river.</p>
+<div class="palette"></div>
+<ul><li><b>Tile blue</b> for painted ceramics and the darkest shadows. Vary the pressure to get two or three blues from one pencil.</li>
+<li><b>Sea glass</b> for the river. Leave thin streaks of paper showing through for reflected light.</li>
+<li><b>Butter yellow</b> for the trams and sunlit walls.</li>
+<li><b>Terracotta</b> for roofs, clay pots and the edges of a well-baked tart.</li>
+<li><b>Ink</b> for overhead wires, lettering and railings.</li></ul>
+<p>Try layering terracotta over blue to make a soft brown. Test it on the back page before you use it on a drawing.</p>
+<div class="actions"></div>
+<div class="question">Can you help me split up a €150 weekend spending budget? My room and travel are covered.</div>
+<h3>A sample weekend budget</h3>
+<p>I’d set aside €20 first. That gives you room for a print you love or an unexpectedly long lunch. Here’s one way to divide up the rest.</p>
+<div class="table"><table><thead><tr><th>Category</th><th>Friday</th><th>Saturday</th><th>Sunday</th><th>Total</th></tr></thead>
+<tbody><tr><td>Breakfast and coffee</td><td>€6</td><td>€7</td><td>€6</td><td>€19</td></tr>
+<tr><td>Lunch</td><td>€12</td><td>€12</td><td>€12</td><td>€36</td></tr>
+<tr><td>Dinner</td><td>€18</td><td>€20</td><td>€17</td><td>€55</td></tr>
+<tr><td>Art and museums</td><td>€0</td><td>€12</td><td>€8</td><td>€20</td></tr>
+<tr><td>Daily allowance</td><td>€36</td><td>€51</td><td>€43</td><td>€130</td></tr></tbody></table></div>
+<p>These are spending targets. If you end up in a free gallery on Sunday, put the extra €8 towards your souvenir fund.</p>
+<div class="actions"></div>
+<div class="question">Can we practise ordering at the bakery? I know almost no Portuguese.</div>
+<h3>A quick café conversation</h3>
+<p>Start with <b>Bom dia</b> in the morning. Then you can use the same sentence each time and swap in whatever you’d like.</p>
+<div class="dialogue"><b>You</b><p>Queria um café e dois pastéis de nata, por favor.</p><em>I’d like a coffee and two custard tarts, please.</em>
+<b>At the counter</b><p>É para aqui ou para levar?</p><em>Is that for here or to go?</em>
+<b>You</b><p>Para aqui, por favor.</p><em>For here, please.</em></div>
+<p>If you spot something delicious and have no idea what it’s called, point and say <b>Queria um destes, por favor.</b> That means “I’d like one of these, please.”</p>
+<div class="actions"></div>
+<div class="question">What about a tiny photo challenge for the weekend? I’ll have my phone with me.</div>
+<h3>One street, three frames</h3>
+<p>Pick a corner you like and stay there for ten minutes. Try to tell a small story without moving more than a few steps.</p>
+<div class="gallery third"></div>
+<p><b>1. Set the scene.</b> Take a wide shot down the street. Look for a line that leads your eye through the frame, like a tram rail or the edge of a shadow.</p>
+<p><b>2. Find a detail.</b> Move closer to a door knocker, an enamel house number or a chipped tile. Let that one detail fill the frame.</p>
+<p><b>3. Wait for movement.</b> Frame the street again and wait for something to change. A curtain lifting in a window is enough.</p>
+<p>Put the three pictures next to each other that evening. Which one tells you most about how it felt to be there?</p>
+<div class="actions"></div>
+<div class="question">Make me a packing checklist for all of this. Everything needs to fit into one small backpack.</div>
+<h3>Weekend packing list</h3>
+<p>Wear the bulkiest things on the way there. Pack the items you’ll reach for during the day in the outside pocket.</p>
+<div class="checks"></div>
+<p>Before you leave, put the packed bag on and walk around for five minutes. If it already feels heavy, start by taking out the spare shoes.</p>
+<div class="actions"></div>
+<div class="question">Write a postcard I might send home at the end of the weekend. Something short and a bit funny.</div>
+<h3>A postcard from Lisbon</h3>
+<blockquote>I came to Lisbon with a plan to draw the city. So far I’ve drawn seven pastries, half a tram and a pigeon that wouldn’t sit still.<br><br>The hills are real. So is the view from the top. I’m bringing you a little blue print because the eighth pastry didn’t make it home.<br><br>Wish you were here!</blockquote>
+<p>I’d put a tiny sketch of the pigeon next to the stamp.</p>
+<div class="actions"></div>
+</article></div>
+<div id="dock"><button id="down" aria-label="Scroll to bottom" data-i="down"></button><div id="composer"><div id="quote" hidden><span></span><button data-i="x" aria-label="Clear quote"></button></div><div class="bar"><span data-i="plus"></span><textarea rows="1" id="mainDraft" placeholder="Ask ChatGPT" aria-label="Main chat draft"></textarea><span class="optional">Instant</span><span data-i="mic"></span><div class="voice" data-i="voice"></div></div></div>
+</div>
+<section id="side" aria-label="Side chat" hidden>
+ <div id="grip">
+   <span data-i="sideBubble"></span>Side chat
+   <div class="space"></div>
+   <button id="minSide" aria-label="Minimise side chat" title="Minimise to tab" data-i="minus"></button>
+   <button id="growSide" aria-label="Expand side chat" title="Expand to tab" data-i="grow"></button>
+   <button id="endSide" title="Close side chat" aria-label="Close side chat" data-i="x"></button>
+ </div>
+ <div id="sideScroll">
+   <div id="welcome"><span data-i="sideBubble"></span><b>Side chat</b><div>Ask a follow-up here without interrupting<br>the main chat.</div></div>
+   <div id="messages" role="log" aria-live="polite"></div>
+ </div>
+ <div id="sideBottom">
+   <div id="ideas"></div>
+   <form id="sideForm">
+    <div id="reference"><button type="button" id="source" title="Show in main chat"><span data-i="quote"></span><span id="refText"></span></button><button type="button" id="unquote" aria-label="Remove selection" data-i="x"></button></div>
+    <textarea rows="1" id="prompt" placeholder="Ask a follow-up" aria-label="Message side chat"></textarea>
+    <div class="bar"><span id="sessionHint">Separate from main chat</span><div class="space"></div><button id="sendSide" aria-label="Send to side chat" disabled data-i="up"></button></div>
+   </form>
+ </div>
+</section>
+</main>
+<aside id="peek" inert><header><span id="title">Bookmarks</span><span id="count"></span><div class="space"></div><button id="close" aria-label="Close panel" data-i="x"></button></header><div id="list"></div></aside>
+<section id="lab" aria-labelledby="labName" hidden>
+ <h2 id="labName">ChatGPT Explorations</h2>
+ <p>Select text in the chat to try the enabled features.</p>
+ <button id="switchBook" role="switch" data-i="bookLarge">Bookmarks</button>
+ <button id="switchSide" role="switch" data-i="sideBubble">Side chat</button>
+ <div class="presets"><button id="baseline">Original</button><button id="both">Enable both</button></div>
+</section>
+<div id="menu" hidden><button id="ask" data-i="quote">Ask ChatGPT</button><i id="sideGap"></i><button id="startSide" data-i="sideBubble">Side chat</button><i id="bookGap"></i><button id="transfer" hidden data-i="plus">Add to main chat</button><button id="save" data-i="book">Bookmark</button></div>
+<div id="toast" role="status" hidden></div>
+<dialog aria-label="Illustration preview"><img alt=""></dialog><script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const paths={minus:'M5 12H19',up:'M12 20V4M5 11L12 4L19 11',chev:'M8 10L12 14L16 10',list:'M13 7H21M13 17H21M9 7A3 3 0 1 1 3 7A3 3 0 1 1 9 7M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17',x:'M6 6L18 18M6 18L18 6',plus:'M3 12H21M12 3V21',down:'M12 3V20M4 12L12 20L20 12',mic:'M8 11V6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11M4 11A8 8 0 0 0 20 11M12 19V22',voice:'M3 10V14M8 4V20M13 7V17M18 5V19M22 11V13',quote:'M10 6H4V12H10Q10 17 5 19M21 6H15V12H21Q21 17 16 19',copy:'M9 9H21V21H9ZM6 15H3V3H15V6',redo:'M20 9A8 8 0 1 0 20 15M20 4V9H15',check:'M4 12L10 18L21 6'}
+const nativeIcon=(name,size)=>`<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><use href="#codex-icon-${name}-light-${size}" fill="currentColor"/></svg>`
+const icon=k=>k==='sideBubble'?nativeIcon('chat-bubble-plus',20):k==='grow'?nativeIcon('arrow-up-right-arrow-down-left-sm',20):k==='pop'?nativeIcon('pop-out-window',16):k==='titleChevron'?nativeIcon('chevron-down-md',12):k==='share'?nativeIcon('arrow-up-open-base',20):k==='search'?nativeIcon('magnifying-glass-lg',20):k==='panel'?nativeIcon('sidebar',20):k==='chat'?nativeIcon('chat-bubble',16):k==='folder'?nativeIcon('folder',16):k==='book'?nativeIcon('bookmark',16):k==='bookLarge'?nativeIcon('bookmark',20):k==='trash'?nativeIcon('trash',16):'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+all('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
+all('.actions').forEach(e=>e.innerHTML=['copy','redo','share'].map(icon).join(''))
+for(let [label,rows] of Object.entries({Pinned:['Lisbon weekend','A guide to film cameras','Sunday recipes'],Projects:['Travel journal','Kitchen garden','Book club'],Recents:['How tides work','A short story outline','Making fresh pasta','Indoor plants for shade','Jazz for a rainy day','Weekend cycling routes','A history of postcards','Ceramics for beginners']})){
+const group=document.createElement('details')
+group.open=true
+group.innerHTML='<summary>'+label+icon('chev')+'</summary>'
+for(const name of rows){
+ const leading=label==='Recents'?'':icon(label==='Projects'?'folder':'chat')
+ group.insertAdjacentHTML('beforeend','<div class="row '+(name==='Lisbon weekend'?'current':'')+'">'+leading+name+'</div>')
+}
+$('#links').append(group)
+}
+const filter=$('#filter')
+function filterChats(){
+ const query=filter.value.trim().toLowerCase()
+ $('#shortcuts').hidden=!!query
+ for(const group of all('#links details')){
+   for(const row of group.querySelectorAll('.row'))row.hidden=!row.textContent.toLowerCase().includes(query)
+   group.hidden=!group.querySelector('.row:not([hidden])')
+   if(query)group.open=true
+ }
+ $('#noResults').hidden=!!$('#links details:not([hidden])')
+}
+filter.oninput=filterChats
+$('#search').onclick=()=>{
+ filter.hidden=!filter.hidden
+ $('#search').setAttribute('aria-expanded',!filter.hidden)
+ if(filter.hidden){filter.value='';filterChats()}else filter.focus()
+}
+filter.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#search').click();$('#search').focus()}}
+const nav=$('nav'),peek=$('#peek'),scrollbox=$('#scroll'),article=$('article'),menu=$('#menu'),toast=$('#toast'),list=$('#list'),mobile=()=>innerWidth<=790
+function sidebar(open){nav.hidden=!open;$('#expand').hidden=open}
+sidebar(innerWidth>1110)
+const handle=$('#resizeNav'),defaultWidth=260
+function setNavWidth(value){
+ const width=Math.round(Math.max(220,Math.min(value,420)))
+ nav.style.setProperty('--sidebar-width',width+'px')
+ handle.setAttribute('aria-valuenow',width)
+ bottom()
+}
+let dragOrigin
+handle.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return
+ dismiss()
+ dragOrigin=e.clientX-nav.offsetWidth
+ handle.setPointerCapture(e.pointerId)
+ handle.classList.add('dragging')
+}
+handle.onpointermove=e=>{
+ if(handle.hasPointerCapture(e.pointerId))setNavWidth(e.clientX-dragOrigin)
+}
+handle.onlostpointercapture=()=>handle.classList.remove('dragging')
+handle.ondblclick=()=>setNavWidth(defaultWidth)
+handle.onkeydown=e=>{
+ const step=e.shiftKey?20:4
+ const next={ArrowLeft:nav.offsetWidth-step,ArrowRight:nav.offsetWidth+step,Home:220,End:420,Enter:defaultWidth}[e.key]
+ if(next!==undefined){e.preventDefault();setNavWidth(next)}
+}
+$('#expand').onclick=()=>sidebar(true);$('#collapse').onclick=()=>sidebar(false)
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`
+const ink='#182e40',cream='#ffe6b8',rust='#bf4b31',gold='#ffbf38'
+function house(x,y,c){return `<g transform="translate(${x} ${y})">${box(0,0,98,300,c)}<path fill="${rust}" d="M-6 2L17 -19H79L102 2Z"/>${box(66,-32,10,19,cream)}${repeat(9,i=>box(9+i%3*30,14+Math.floor(i/3)*49,16,30,ink)+box(7+i%3*30,44+Math.floor(i/3)*49,20,4,cream))}</g>`}
+const buildings=repeat(7,i=>house(95*i-30,[48,96,158,125,86,52,29][i],[cream,'#ea9674','#ffc353'][i%3]))
+const tram=`${buildings}<path d="M0 291L300 191L600 276V400H0" fill="#806453"/><path d="M0 0L291 101L600 2M48 400L280 209M453 400L320 209" stroke="${ink}" stroke-width="6" fill="none"/><g transform="translate(164 87)">${box(9,10,218,269,ink,32)}${box(0,24,236,216,gold,22)}${box(0,25,236,120,cream,19)}${repeat(3,i=>box(10+75*i,49,66,86,ink,8))}${box(3,216,230,26,ink,9)}${box(79,8,75,34,ink,6)}<circle cx="117" cy="181" r="23" fill="${cream}" stroke="${ink}" stroke-width="7"/></g>`
+const bridge=`<circle cx="405" cy="132" r="81" fill="#fff1b7"/><path d="M0 220Q120 122 226 209T600 153V400H0" fill="#70516a"/>${box(0,240,600,160,'#377585')}${repeat(25,i=>box(i*119%590,251+i*53%149,24+i*7%64,4,i%3?'#6eaaa7':'#ffd496'))}<path stroke="#8a3329" stroke-width="7" fill="none" d="M-5 157L610 215M-10 130Q65 99 130 9Q313 258 500 110L610 172M130 8V305M500 105V266"/><path fill="${cream}" d="M310 297L357 203V297ZM300 304H400L385 319H318Z"/>`
+const tiles=repeat(24,i=>`<g transform="translate(${i%6*100} ${Math.floor(i/6)*100})">${box(1,1,98,98,'#fff2ce')}<path d="M0 0Q50 10 50 50Q10 50 0 0M100 0Q90 50 50 50Q50 10 100 0M100 100Q50 90 50 50Q90 50 100 100M0 100Q10 50 50 50Q50 90 0 100" fill="#22549b"/><circle cx="50" cy="50" r="13" fill="#eba731"/></g>`)
+const roofs=`<circle cx="396" cy="99" r="66" fill="#ffdf94"/><path d="M0 206Q98 72 300 162T600 97V400H0" fill="#777286"/>${box(0,188,600,212,'#468998')}${repeat(7,i=>house(i*96-25,[154,183,214,238,286,215,178][i],[cream,'#e79270','#f3ae53'][i%3]))}${repeat(6,i=>house(i*96,[260,305,340,327,290,253][i],['#719798','#c27151'][i%2]))}`
+const pics=[tram,roofs,bridge,tiles].map((scene,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><filter id="g"><feTurbulence baseFrequency=".49" numOctaves="3" stitchTiles="stitch"/></filter>${box(0,0,600,400,['#66afbb','#ffac80','#ff976b',ink][i])}${scene}<rect width="600" height="400" filter="url(#g)" opacity=".21"/></svg>`))
+const viewer=$('dialog')
+all('.gallery').forEach((g,k)=>[ [0,1,2],[1,2,3],[0,3] ][k].forEach(i=>{const btn=document.createElement('button'),img=new Image();img.src=pics[i];img.alt=['Yellow tram in Alfama','Rooftops at sunset','Sailboat on the Tagus','Painted ceramic tiles'][i];btn.append(img);btn.onclick=()=>{viewer.querySelector('img').src=img.src;viewer.querySelector('img').alt=img.alt;viewer.showModal()};g.append(btn)}))
+viewer.onclick=()=>viewer.close()
+$('.palette').innerHTML=['#2658a2','#75b4ac','#ffc451','#c96547','#253245'].map(c=>'<div><div style="background:'+c+'"></div>'+c.toUpperCase()+'</div>').join('')
+$('.checks').innerHTML=['Two light tops and a change of trousers','Socks, underwear and sleepwear','Light rain jacket','Small wash bag and sunscreen','Phone, charger and power bank','Pocket sketchbook and five pencils','Sharpener with a lid','Water bottle and a folded tote','Travel documents and wallet'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('')
+const nodes=[],full=article.textContent,walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT)
+let total=0
+while(walker.nextNode()){const n=walker.currentNode;nodes.push({n,start:total,end:total+=n.length})}
+function rangeOf({a,b}){const r=new Range(),x=nodes.find(t=>t.end>a),y=nodes.find(t=>t.end>=b);r.setStart(x.n,a-x.start);r.setEnd(y.n,b-y.start);return r}
+function offset(n,i){const r=new Range();r.selectNodeContents(article);r.setEnd(n,i);return r.toString().length}
+function excerpt({a,b}){return full.slice(a,b).trim().replace(/\s+/g,' ')}
+const headings=all('h3').map(h=>({a:offset(h,0),b:offset(h,h.childNodes.length)}))
+function section(m){const q=rangeOf(m).startContainer.parentElement.closest('.question');return q?headings.find(h=>h.a>m.a):headings.filter(h=>h.a<=m.a).pop()}
+function locate(s){let a=full.indexOf(s);return {a,b:a+s.length}}
+const demoNames={'bookmarks':'Bookmarks','side-chat':'Side chat','original':'Original','playground':'Playground'}
+const requested=new URLSearchParams(location.search).get('demo')
+const demo=Object.hasOwn(demoNames,requested)?requested:'playground'
+document.title=demoNames[demo]+' · ChatGPT Explorations'
+const features={bookmarks:false,sideChat:false}
+const key='lisbon-bookmarks-demo-v1'
+let marks=['Take the long way down to the waterfront and watch the ferries cross the Tagus.','Walk along the river to MAAT. Even if you skip the galleries, it’s worth walking up to the roof for the view.','The blue and white panorama of Lisbon is a wonderful way to see how the waterfront looked centuries ago.','When you finish a sketch, write down one sound you could hear while you were drawing it.','Queria um café e dois pastéis de nata, por favor.','Frame the street again and wait for something to change.'].map(locate),fresh=true
+try{const old=localStorage.getItem(key);if(old){marks=JSON.parse(old);fresh=false}}catch{}
+let mode='book',pending,timer,flash
+function persist(){try{localStorage.setItem(key,JSON.stringify(marks))}catch{}render()}
+function notice(msg,action,fn){clearTimeout(timer);toast.innerHTML=icon('check')+msg;const b=document.createElement('button');b.textContent=action;b.onclick=()=>{toast.hidden=true;fn()};toast.append(b);toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,4200)}
+function dismiss(){menu.hidden=true;getSelection().removeAllRanges()}
+function panel(next,animate=true){
+  if(next==='book'&&!features.bookmarks)return
+  if(next&&state==='float')switchSide('minimised')
+  dismiss()
+  const trigger=$(mode==='book'?'#toggle':'#outline')
+  if(!next&&peek.contains(document.activeElement))trigger.focus({preventScroll:true})
+  peek.classList.toggle('motion',animate)
+  if(next&&innerWidth<=1110)sidebar(false)
+  if(next&&next!==mode)list.scrollTop=0
+  mode=next||mode
+  peek.inert=!next
+  if(next)render()
+  else for(const btn of [$('#toggle'),$('#outline')])btn.setAttribute('aria-expanded','false')
+  requestAnimationFrame(bottom)
+}
+peek.addEventListener('transitionend',bottom)
+function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect(),bar=$('main header').offsetHeight;scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(bar+(scrollbox.clientHeight-bar)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
+if(CSS.highlights){CSS.highlights.set('target',new Highlight(r));flash=setTimeout(()=>CSS.highlights.delete('target'),2800)}else getSelection().addRange(r)}
+function render(){
+const bookmarks=mode==='book'
+$('#toggle').setAttribute('aria-expanded',!peek.inert&&bookmarks);$('#outline').setAttribute('aria-expanded',!peek.inert&&!bookmarks)
+$('#title').textContent=bookmarks?'Bookmarks':'Conversation outline';$('#count').textContent=bookmarks?marks.length:''
+list.replaceChildren()
+if(bookmarks&&!marks.length)list.innerHTML='<div class="empty">'+icon('bookLarge')+'<b>No bookmarks yet</b><p>Select text in this chat and choose Bookmark to save it here.</p></div>'
+for(const m of bookmarks?marks:headings){
+const row=document.createElement('div');row.className='item';const btn=document.createElement('button');btn.className='jump'
+if(bookmarks){let s=document.createElement('span');s.innerHTML=icon('book');s.append(section(m)?excerpt(section(m)):'Opening message');btn.append(s)}
+let text=document.createElement('div');text.textContent=excerpt(m);btn.append(text);btn.onclick=()=>jump(m);row.append(btn)
+if(bookmarks){let del=document.createElement('button');del.className='remove';del.innerHTML=icon('trash');del.title='Remove bookmark';del.setAttribute('aria-label','Remove bookmark');del.onclick=()=>{const i=marks.indexOf(m);marks.splice(i,1);persist();notice('Bookmark removed','Undo',()=>{marks.splice(i,0,m);persist()})};row.append(del)}
+list.append(row)}}
+$('#toggle').onclick=e=>panel(!peek.inert&&mode==='book'?null:'book',e.detail>0)
+$('#outline').onclick=e=>panel(!peek.inert&&mode==='outline'?null:'outline',e.detail>0)
+$('#close').onclick=e=>panel(null,e.detail>0)
+function show(){
+menu.classList.remove('transfer');$('#transfer').hidden=true
+const s=getSelection();menu.hidden=true
+if(!s.rangeCount||s.isCollapsed||!article.contains(s.anchorNode)||!article.contains(s.focusNode)||!s.toString().trim())return
+const r=s.getRangeAt(0),rect=[...r.getClientRects()].find(t=>t.width&&t.bottom>60&&t.top<innerHeight-79)
+if(!rect)return
+let a=offset(r.startContainer,r.startOffset),b=offset(r.endContainer,r.endOffset)
+while(a<b&&/\s/.test(full[a]))a++;while(b>a&&/\s/.test(full[b-1]))b--
+pending={a,b};const saved=marks.some(m=>m.a===a&&m.b===b)
+$('#save').innerHTML=icon(saved?'check':'book')+(saved?'Saved':'Bookmark')
+menu.hidden=false;const mid=rect.left+rect.width/2,left=Math.min(innerWidth-menu.offsetWidth-8,Math.max(8,mid-menu.offsetWidth/2)),below=rect.top<120
+menu.classList.toggle('below',below);menu.style.left=left+'px';menu.style.top=(below?rect.bottom+10:rect.top-menu.offsetHeight-10)+'px';menu.style.setProperty('--tip',Math.min(menu.offsetWidth-18,Math.max(14,mid-left-4))+'px')}
+document.addEventListener('selectionchange',show)
+menu.onmousedown=e=>e.preventDefault()
+$('#save').onclick=()=>{const m=pending;dismiss();if(marks.some(t=>m.a===t.a&&m.b===t.b)){panel('book');return}
+marks.unshift(m);persist();list.scrollTop=0;notice('Bookmark added','View',()=>{panel('book');list.scrollTop=0})}
+$('#ask').onclick=()=>{$('#quote span').textContent=excerpt(pending);dismiss();$('#quote').hidden=false;$('#mainDraft').focus()}
+$('#quote button').onclick=()=>$('#quote').hidden=true
+function bottom(){$('#down').hidden=scrollbox.scrollTop+scrollbox.clientHeight>=scrollbox.scrollHeight-30}
+$('#down').onclick=()=>scrollbox.scrollTo({top:scrollbox.scrollHeight,behavior:'smooth'})
+scrollbox.onscroll=()=>{bottom();menu.hidden=true}
+document.onkeydown=e=>{if(!viewer.open&&e.key==='Escape'){if(!menu.hidden)dismiss();else if(!peek.inert)panel(null,false);else if(innerWidth<=1110)sidebar(false)}}
+document.addEventListener('pointerdown',e=>{if(innerWidth<=1110&&!nav.hidden&&!nav.contains(e.target))sidebar(false);if(mobile()&&!peek.inert&&!peek.contains(e.target)&&!$('#toggle').contains(e.target))panel(null)})
+window.onresize=()=>{peek.classList.remove('motion');sidebar(innerWidth>1110);if(mobile())panel(null,false);bottom();show()}
+const host=$('main'),side=$('#side'),input=$('#prompt'),messages=$('#messages'),stream=$('#sideScroll')
+let state='closed',source=null,topic='',replyTimer=null,turn=0
+const originalTitle=$('#mainTab'),tab=$('#sideTab')
+const followAnimation=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+function anchor(){
+ const top=scrollbox.getBoundingClientRect().top+78
+ const el=all('article p,article li,article h3,.question,.gallery,article blockquote,article .table').find(n=>article.contains(n)&&n.getBoundingClientRect().bottom>top)
+ const y=el?.getBoundingClientRect().top
+ return ()=>{if(el)scrollbox.scrollTop+=el.getBoundingClientRect().top-y}
+}
+function markSource(){
+ if(!CSS.highlights)return
+ CSS.highlights.delete('source')
+ if(source&&state==='float')CSS.highlights.set('source',new Highlight(rangeOf(source)))
+}
+function switchSide(next,animate=true){
+ const prev=state,keep=anchor(),before=side.getBoundingClientRect(),nearEnd=stream.scrollHeight-stream.scrollTop-stream.clientHeight<25
+ dismiss()
+ if(next==='float'||next==='full')panel(null,false)
+ host.classList.remove(state)
+ state=next;host.classList.add(next)
+ tab.hidden=next==='closed'||next==='float'
+ $('#popSide').hidden=next!=='full'
+ $('#openSide').setAttribute('aria-pressed',next==='full')
+ originalTitle.setAttribute('aria-pressed',next!=='full')
+ side.hidden=next==='closed'||next==='minimised'
+ if(next!=='float'){host.classList.remove('moved');side.style.left='';side.style.top=''}
+ keep();markSource();bottom()
+ if(!side.hidden){
+  sync();if(nearEnd)stream.scrollTop=stream.scrollHeight
+  if(animate&&followAnimation()&&prev!==next){
+   const rect=side.getBoundingClientRect(),from=before.width?before:tab.getBoundingClientRect()
+   const dx=from.width?from.left-rect.left:0,dy=from.width?from.top-rect.top:12
+   side.animate([{opacity:.4,transform:'translate('+dx*.12+'px,'+dy*.12+'px) scale(.97)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.75,.25,1)'})
+  }
+ }
+}
+function attach(m){
+ source=m
+ $('#reference').hidden=!m
+ $('#refText').textContent=m?excerpt(m):''
+ $('#source').title=m?excerpt(m)+' · Show in main chat':''
+ markSource()
+}
+function launch(m){
+ if(!features.sideChat)return
+ if(state==='closed'){resetThread();toast.hidden=true}
+ attach(m);switchSide('float')
+ if(!turn)suggestions()
+ revealSelection();input.focus({preventScroll:true})
+}
+$('#startSide').onclick=()=>launch(pending)
+$('#minSide').onclick=()=>switchSide('minimised')
+$('#growSide').onclick=$('#openSide').onclick=()=>switchSide('full')
+originalTitle.onclick=()=>{if(state==='full')switchSide('minimised')}
+$('#popSide').onclick=()=>switchSide('float')
+$('#source').onclick=()=>{const m=source;switchSide('minimised');jump(m)}
+$('#unquote').onclick=()=>{attach(null);if(!turn)suggestions();input.focus()}
+function discard(){
+ const prev=state
+ switchSide('closed')
+ if(turn||input.value.trim())notice('Side chat closed','Undo',()=>switchSide(prev))
+ else resetThread()
+}
+function resetThread(){
+ clearTimeout(replyTimer);replyTimer=null;messages.replaceChildren();turn=0;topic='';input.value='';sync();attach(null);$('#welcome').hidden=false
+}
+$('#dropTab').onclick=$('#endSide').onclick=discard
+const grip=$('#grip')
+let shift
+grip.onpointerdown=e=>{
+ if(e.target.closest('button')||host.clientWidth<=740||e.button!==0)return
+ const box=side.getBoundingClientRect()
+ shift=[e.clientX-box.x,e.clientY-box.y];grip.setPointerCapture(e.pointerId)
+}
+grip.onpointermove=e=>{
+ if(!grip.hasPointerCapture(e.pointerId))return
+ const rect=host.getBoundingClientRect()
+ side.style.left=Math.max(8,Math.min(e.clientX-rect.x-shift[0],rect.width-side.offsetWidth-8))+'px'
+ side.style.top=Math.max(55,Math.min(e.clientY-shift[1],rect.height-side.offsetHeight-8))+'px'
+}
+new ResizeObserver(()=>{side.style.left='';side.style.top=''}).observe(host)
+const samples=[
+ [/tasca|grilled fish|lunch/i,'What’s a tasca?','What should I order?','A tasca is a small, casual Portuguese eatery. Think of a neighbourhood lunch spot with a short menu of home-style dishes, often written on a board by the door.','Try asking for the prato do dia, the dish of the day. If it’s grilled fish, a simple side of potatoes and salad makes a lovely lunch.'],
+ [/jerónimos|monastery|belém|cloister/i,'Why visit the cloisters?','What should I look for?','The cloisters are a quiet courtyard framed by two levels of carved stone arches. You can follow the shaded walkway and see how the light changes the patterns in the stone.','Look closely at the columns for carvings that resemble twisted ropes. Sketch one small detail, then step back and draw the whole arch.'],
+ [/alfama|sunset|viewpoint|tagus|river|santa luzia/i,'Where should I start?','Give me a short walk','Start at Santa Luzia, above the red roofs of Alfama. It gives you a clear view of the river before you wander down the narrow streets.','From the viewpoint, walk downhill towards the cathedral, then continue to the waterfront. Leave a little extra time for the tiled façades along the way.'],
+ [/café|galão|nata|queria|pastr|bakery|tart/i,'How do I order?','How do I say it to go?','Try “Queria um café e um pastel de nata, por favor.” That means “I’d like a coffee and a custard tart, please.”','Say “Para levar, por favor” for “To go, please.” For a table in the café, say “Para aqui, por favor.”'],
+ [/tile|museum|rain|art|maat/i,'What should I notice?','Give me a rainy day idea','Look for repeated shapes in the tiles. A single corner motif often turns into a complete flower where four tiles meet.','Pick one gallery, then find a nearby café. Try drawing one tile from memory while you wait for your coffee.'],
+ [/budget|€|spend|dinner/i,'How is this split?','Where could I save?','The plan puts €130 towards daily expenses and keeps €20 flexible. Saturday has the biggest allowance because of the museum visit.','Pack a picnic for one lunch and keep the savings for a long dinner or a print to take home.'],
+ [/sketch|photo|pencil|draw|colour|picture/i,'How do I start?','Give me an exercise','Choose one subject, like a yellow tram. Start with its outline and add only the shadows that make the shape recognisable.','Try three quick studies of the same corner. Use only lines in the first, shadows in the second and two colours in the third.'],
+ [/pack|bag|shoes/i,'What can I leave out?','How should I pack?','Wear your walking shoes and leave the spare pair at home. One light layer can work for the flight and cooler evenings.','Keep a little pouch for your pencils and charger, roll soft clothes underneath and leave your rain jacket within reach.'],
+ [/./s,'Explain this part','Give me an example','The idea behind this itinerary is to keep one main activity per day and leave the rest flexible. That gives you time to follow something unexpected.','For example, after a morning walk in Alfama, you could linger over lunch instead of rushing to another neighbourhood.']
+]
+function example(text){return samples.find(row=>row[0].test(text||'Lisbon'))}
+function suggestions(){
+ const choices=$('#ideas'),row=example(source?excerpt(source):topic)
+ choices.replaceChildren();choices.hidden=false
+ for(const q of row.slice(1,3)){
+  const b=document.createElement('button');b.textContent=q;b.onclick=()=>send(q);choices.append(b)
+ }
+}
+function sync(){
+ input.style.height='auto';input.style.height=Math.max(22,Math.min(input.scrollHeight,88))+'px'
+ $('#sendSide').disabled=!input.value.trim()||!!replyTimer
+}
+input.oninput=sync
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#sideForm').requestSubmit()}}
+$('#sideForm').onsubmit=e=>{e.preventDefault();send(input.value)}
+function addMain(text){
+ switchSide('minimised')
+ const field=$('#mainDraft')
+ field.value+=(field.value?' ':'')+text
+ sizeDraft();field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length)
+}
+function send(q){
+ q=q.trim();if(!q||replyTimer)return
+ const selected=source?excerpt(source):''
+ const oldTopic=topic
+ if(selected)topic=selected
+ const row=example(topic||q)
+ let response=row[q===row[2]||(/example|recommend|order|how long|suggest|more|exercise|to go/i.test(q)&&q!==row[1])||(turn&&topic===oldTopic&&q!==row[1])?4:3]
+ if(/pronoun/i.test(q)&&/tasca/i.test(topic))response='“Tasca” sounds roughly like “TAHSH-kuh” in Lisbon. The first syllable carries the stress.'
+ if(!topic)topic=q
+ turn++;$('#ideas').hidden=true;$('#welcome').hidden=true
+ const bubble=document.createElement('div');bubble.className='question'
+ if(selected){const cite=document.createElement('span');cite.className='citation';cite.textContent=selected;bubble.append(cite)}
+ bubble.append(q);messages.append(bubble)
+ input.value='';attach(null)
+ const answer=document.createElement('div');answer.textContent='•••';messages.append(answer)
+ stream.scrollTop=stream.scrollHeight
+ replyTimer=setTimeout(()=>{
+  answer.textContent=response;answer.className='answer'
+  const add=document.createElement('button');add.className='add';add.innerHTML=icon('plus')+'Add to main chat'
+  add.onclick=()=>addMain(response);messages.append(add)
+  replyTimer=null;sync();stream.scrollTop=stream.scrollHeight
+ },450)
+ sync();input.focus({preventScroll:true})
+}
+document.addEventListener('selectionchange',()=>{
+ const s=getSelection()
+ if(!s.rangeCount||s.isCollapsed||!messages.contains(s.anchorNode)||!messages.contains(s.focusNode)||!s.toString().trim())return
+ const r=s.getRangeAt(0).getBoundingClientRect(),text=s.toString().trim()
+ $('#transfer').hidden=false;menu.classList.add('transfer');menu.hidden=false
+ menu.classList.toggle('below',r.top<70)
+ menu.style.top=(r.top<70?r.bottom+8:r.top-menu.offsetHeight-8)+'px'
+ menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+(r.width-menu.offsetWidth)/2))+'px'
+ menu.style.setProperty('--tip','50%')
+ $('#transfer').onclick=()=>addMain(text)
+})
+stream.onscroll=()=>{if(menu.classList.contains('transfer'))menu.hidden=true}
+document.addEventListener('keydown',e=>{
+ if(!lab.hidden||e.key!=='Escape'||viewer.open||!menu.hidden||!['float','full'].includes(state))return
+ e.stopImmediatePropagation();switchSide('minimised',false)
+},true)
+function revealSelection(){
+ if(!source||state!=='float')return
+ const r=rangeOf(source).getBoundingClientRect(),box=side.getBoundingClientRect()
+ if(r.right>box.left&&r.bottom>box.top&&r.top<box.bottom&&box.top>115)
+   scrollbox.scrollTop+=r.top-Math.round((box.top+54)/2)
+}
+function sizeDraft(){
+ const draft=$('#mainDraft')
+ draft.style.height='24px'
+ draft.style.height=Math.min(120,draft.scrollHeight)+'px'
+ draft.classList.toggle('multiline',draft.scrollHeight>24)
+}
+$('#mainDraft').oninput=sizeDraft
+new ResizeObserver(sizeDraft).observe($('#composer'))
+// A single chat serves all four entry points. Individual demos have fixed features.
+const lab=$('#lab'),labButton=$('#labButton')
+const playground=demo==='playground'
+let previousSide='closed'
+function updateFeatures(bookmarks,sideChat){
+ const selection=getSelection()
+ const passage=!selection.isCollapsed&&article.contains(selection.anchorNode)&&article.contains(selection.focusNode)?selection.getRangeAt(0).cloneRange():null
+ const restore=sideChat&&!features.sideChat&&previousSide!=='closed'
+ if(!sideChat&&features.sideChat){
+   previousSide=state
+   if(state!=='closed')switchSide('closed',false)
+ }
+ if(!bookmarks&&mode==='book'&&!peek.inert)panel(null,false)
+ toast.hidden=true
+ features.bookmarks=bookmarks
+ features.sideChat=sideChat
+ for(const el of all('#toggle,#save,#bookGap'))el.hidden=!bookmarks
+ for(const el of all('#startSide,#sideGap'))el.hidden=!sideChat
+ if(restore)switchSide(previousSide,false)
+ $('#switchBook').setAttribute('aria-checked',bookmarks)
+ $('#switchSide').setAttribute('aria-checked',sideChat)
+ $('#baseline').setAttribute('aria-pressed',!bookmarks&&!sideChat)
+ $('#both').setAttribute('aria-pressed',bookmarks&&sideChat)
+ if(passage){
+   selection.removeAllRanges()
+   selection.addRange(passage)
+   show()
+ }
+}
+function setLab(open){
+ lab.hidden=!open
+ labButton.setAttribute('aria-expanded',open)
+ if(open)lab.style.left=Math.max(10,labButton.getBoundingClientRect().right-lab.offsetWidth)+'px'
+}
+labButton.hidden=!playground
+labButton.onclick=()=>setLab(lab.hidden)
+for(const el of [lab,labButton])el.onmousedown=e=>e.preventDefault()
+document.addEventListener('pointerdown',e=>{
+ if(!lab.hidden&&!lab.contains(e.target)&&!labButton.contains(e.target))setLab(false)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!lab.hidden){e.stopImmediatePropagation();setLab(false);labButton.focus()}
+},true)
+window.addEventListener('resize',()=>setLab(false))
+$('#switchBook').onclick=()=>updateFeatures(!features.bookmarks,features.sideChat)
+$('#switchSide').onclick=()=>updateFeatures(features.bookmarks,!features.sideChat)
+$('#baseline').onclick=()=>updateFeatures(false,false)
+$('#both').onclick=()=>updateFeatures(true,true)
+updateFeatures(playground||demo==='bookmarks',playground||demo==='side-chat')
+panel(demo==='bookmarks'&&!mobile()?'book':null,false)
+if(demo==='side-chat'){
+ if(innerWidth<1350)sidebar(false)
+ attach(locate('tasca'));suggestions();switchSide('float',false)
+ revealSelection()
+}else if(!mobile()&&(fresh||demo!=='bookmarks')){
+ const r=rangeOf(locate('Leave the last hour before sunset completely unplanned.'))
+ getSelection().addRange(r.getBoundingClientRect().bottom<innerHeight-130?r:rangeOf(locate('Start at the top of the hill and work your way down to the river.')))
+ show()
+}
+</script></html>
