@@ -2,11 +2,11 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bookmarks in ChatGPT · Interactive concept</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050505;color:#eee;font:400 16px/1.625 system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:flex;height:100dvh;overflow:hidden;--gold:#f4ca76;color-scheme:dark}
-button,input{font:inherit;color:inherit;background:none;border:none;outline-offset:2px}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:8px;border-radius:10px;line-height:1.35}button:hover,button[aria-expanded=true]{background:#262626}svg{width:20px;height:20px;flex:none;vertical-align:middle}header,footer,nav,aside,#menu,#toast{user-select:none}header,footer,.row,.bar{display:flex;align-items:center;gap:10px}header{height:62px;flex:none;padding:0 18px;font-weight:550}b{font-weight:600}.space{flex:1}
+*{box-sizing:border-box}body{--toolbar-height:54px;margin:0;background:#050505;color:#eee;font:400 16px/1.625 system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:flex;height:100dvh;overflow:hidden;--gold:#f4ca76;color-scheme:dark}
+button,input{font:inherit;color:inherit;background:none;border:none;outline-offset:2px}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:8px;border-radius:10px;line-height:1.35}button:hover,button[aria-expanded=true]{background:#262626}svg{width:20px;height:20px;flex:none;vertical-align:middle}header,footer,nav,aside,#menu,#toast{user-select:none}header,footer,.row,.bar{display:flex;align-items:center;gap:10px}header{height:var(--toolbar-height);line-height:20px;flex:none;padding:0 18px;font-weight:550}b{font-weight:600}.space{flex:1}
 nav,aside,main{display:flex;flex-direction:column;min-width:0}nav{width:clamp(248px,20vw,340px);border-right:1px solid #202020;color:#c3c3c3;font-size:14px;line-height:20px}
-nav header{color:#eee;padding:0 8px 0 16px;gap:8px;height:54px}
-.wordmark{width:auto;height:14px}
+nav header{color:#eee;padding:0 8px 0 16px;gap:8px}
+.wordmark{display:block;width:auto;height:14px}
 nav header button,#expand{border-radius:50%;color:#aaa}
 #links{padding:6px 12px 14px;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#333 transparent}
 .row,summary{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;height:36px}
@@ -46,7 +46,7 @@ aside{background:#101010;border-left:1px solid #272727;width:var(--panel-width);
 aside{background:#050505}.item{border:0;padding:1px 0}.jump{padding:14px 10px}.jump span{color:#bbb}.jump svg,#toggle,#save svg,#toast svg,#toast button{color:white}#toggle,#outline{border-radius:50%}#toggle[aria-expanded=true],#outline[aria-expanded=true]{background:#1b1b1b}
 .gallery{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:4px;border-radius:17px;overflow:hidden;margin:20px 0}.gallery button{padding:0;border-radius:0;overflow:hidden;cursor:zoom-in}.gallery img{width:100%;height:100%;object-fit:cover}.gallery button:hover img{filter:brightness(1.12)}.gallery button:first-child{aspect-ratio:1.42}.second{grid-template-columns:repeat(3,1fr)}.third{grid-template-columns:1fr 1fr}dialog{padding:0;border:0;background:none;max-width:min(92vw,1000px);cursor:zoom-out}dialog img{display:block;width:100%;max-height:88vh;border-radius:18px}dialog::backdrop{background:#000d}
 blockquote,.dialogue{margin:20px 0;padding:3px 20px;border-left:3px solid #484848;color:#ddd}.dialogue b{font-size:14px;color:#aaa}.dialogue p{margin:2px 0}.dialogue em{display:block;color:#bbb;margin-bottom:18px}.dialogue em:last-child{margin:0}.palette{display:flex;gap:5px;text-align:center;font:clamp(10px,1.6vw,13px) monospace;color:#ccc;margin:22px 0}.palette>div{flex:1}.palette>div>div{height:90px;border-radius:9px;margin-bottom:8px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:11px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #292929}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:600}.checks label{display:block;margin:10px 0}.checks input{accent-color:white;width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}.checks label:has(:checked){color:#888;text-decoration:line-through}
-#scroll{margin-top:-62px;padding-top:62px;scroll-padding-top:84px}
+#scroll{margin-top:calc(-1 * var(--toolbar-height));padding-top:var(--toolbar-height);scroll-padding-top:84px}
 main header{position:relative;z-index:2}
 main::before,main::after{content:"";position:absolute;inset:0 0 auto;height:84px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 main::before{--blur:3px;--fade:linear-gradient(black 47%,transparent 100%);background:linear-gradient(#050505e6,#05050580 58%,transparent)}
@@ -251,7 +251,7 @@ function panel(next,animate=true){
   requestAnimationFrame(bottom)
 }
 peek.addEventListener('transitionend',bottom)
-function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect();scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(62+(scrollbox.clientHeight-62)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
+function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect(),bar=$('main header').offsetHeight;scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(bar+(scrollbox.clientHeight-bar)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
 if(CSS.highlights){CSS.highlights.set('target',new Highlight(r));flash=setTimeout(()=>CSS.highlights.delete('target'),2800)}else getSelection().addRange(r)}
 function render(){
 const bookmarks=mode==='book'
