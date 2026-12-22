@@ -93,7 +93,7 @@ A reader returns to a saved quote weeks later and forgets why it mattered. Offer
 | Explore | “Find out what a tasca is, then continue reading from where you stopped.” | Whether the participant loses their place or rereads text | “Where would you look for that explanation tomorrow?” |
 | Reuse | “Use the sketching advice, colour palette and photo challenge to ask for one creative afternoon plan.” | Missing references, copy-and-paste steps, corrections before sending | “Which parts do you expect the assistant to use?” |
 
-Only **Save** is implemented end to end in the current prototype. Explore and Reuse need separate interactive flows before usability testing. No participant results have been collected for this document.
+**Save** and [**Explore**](Side-chat.html) have working interaction prototypes. Explore uses scripted replies. Reuse still needs a separate interactive flow. No participant results have been collected for this document.
 
 ## Product references to revisit
 

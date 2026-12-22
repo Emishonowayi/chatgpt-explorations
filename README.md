@@ -14,8 +14,18 @@ Open [Bookmarks.html](Bookmarks.html) locally in a browser. Select a passage, ch
 
 The chat uses fictional content and runs offline. Saved passages stay in the browser when local storage is available. The prototype simulates the chat interface and does not send messages to ChatGPT.
 
+## 002 · Side chat
+
+How can I ask a quick question about a passage and get back to reading without adding the detour to my original chat?
+
+![A floating side chat attached to a word in the Lisbon itinerary](Side-chat-preview.png)
+
+Open [Side-chat.html](Side-chat.html) locally. Try “What’s a tasca?” or select text in the itinerary and choose **Side chat**. Drag the window by its header on desktop, expand it into a tab, or minimise it while you read. Use **Add to main chat** on a reply or text selection to create an editable draft.
+
+This offline interaction study uses scripted responses. It keeps one side conversation in memory until you close it or reload the page. The main composer is a draft preview.
+
 ## Research notes
 
-[Beyond the Scroll](Beyond-the-Scroll.md) collects nine ideas for long conversations, open questions and usability tasks. Only Bookmarks has been prototyped so far.
+[Beyond the Scroll](Beyond-the-Scroll.md) collects nine ideas for long conversations, open questions and usability tasks. Bookmarks and Side chat have interactive prototypes.
 
 The wordmark and several icons, including those for the sidebar, bookmarks and delete action, come from the ChatGPT web interface. The prototype includes original Lisbon illustrations.
