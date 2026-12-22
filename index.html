@@ -119,16 +119,23 @@ main.full #ideas{justify-content:center}
 main.full #welcome b{font-size:23px}
 main.full #messages{padding-top:16px}
 main{container-type:inline-size}
+/* Reserve space for the window only when the remaining chat is wide enough. */
+@media(prefers-reduced-motion:no-preference){
+ main.float:has(~ #peek.motion) :is(#scroll,#dock){transition:padding-right 165ms cubic-bezier(.22,.7,.25,1)}
+}
 @container (min-width:1010px){
  main.float:not(.moved) :is(#scroll,#dock){padding-right:420px}
  main.float:not(.moved) #down{visibility:hidden}
 }
 @container (max-width:740px){
- #side{right:10px;width:calc(100% - 20px);bottom:10px;height:min(490px,calc(100dvh - 88px))}
+ #side{right:12px;width:min(380px,calc(100% - 24px))}
  #mainTab{font-size:14px}
  #sideTab{font-size:13px}
  #sideTab button{gap:4px}
  main.minimised #share{display:none}
+}
+@media(max-width:790px){
+ #side{right:10px;width:calc(100% - 20px);bottom:10px;height:min(490px,calc(100dvh - 88px))}
  #grip{cursor:default}
 }
 @media(max-width:450px){
@@ -138,6 +145,9 @@ main{container-type:inline-size}
  #menu i{margin:0}
  #menu button{white-space:nowrap}
  main.minimised #outline{display:none}
+}
+@media(min-width:791px){
+ main.float:has(~ #peek:not([inert])) #side{height:min(520px,60dvh)}
 }
 @media(max-height:620px){#side{bottom:8px;height:calc(100dvh - 70px)}#ideas{padding-bottom:5px}#sessionHint{display:none}#welcome{min-height:100px}#welcome svg{width:24px;height:24px}}
 #mainDraft{flex:1;min-width:0;padding:0;resize:none;font:inherit;line-height:24px;outline:none;color:#eee;background:transparent;border:0;max-height:120px}
@@ -416,7 +426,6 @@ function notice(msg,action,fn){clearTimeout(timer);toast.innerHTML=icon('check')
 function dismiss(){menu.hidden=true;getSelection().removeAllRanges()}
 function panel(next,animate=true){
   if(next==='book'&&!features.bookmarks)return
-  if(next&&state==='float')switchSide('minimised')
   dismiss()
   const trigger=$(mode==='book'?'#toggle':'#outline')
   if(!next&&peek.contains(document.activeElement))trigger.focus({preventScroll:true})
@@ -430,7 +439,22 @@ function panel(next,animate=true){
   requestAnimationFrame(bottom)
 }
 peek.addEventListener('transitionend',bottom)
-function jump(m){dismiss();if(mobile())panel(null);const r=rangeOf(m),rect=r.getBoundingClientRect(),bar=$('main header').offsetHeight;scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-(bar+(scrollbox.clientHeight-bar)*.32),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
+function jump(m){
+ dismiss()
+ if(mobile())panel(null)
+ const r=rangeOf(m),rect=r.getBoundingClientRect(),bar=$('main header').offsetHeight
+ let target=bar+(scrollbox.clientHeight-bar)*.32
+ if(state==='float'){
+   const box=side.getBoundingClientRect()
+   if(rect.right>box.left&&rect.left<box.right&&target+rect.height>box.top&&target<box.bottom){
+     const above=box.top-bar,below=$('#composer').getBoundingClientRect().top-box.bottom
+     target=above>=below?Math.max(bar+28,box.top-rect.height-28):box.bottom+16
+     // Allow the last passage to scroll above the floating window.
+     const extra=target<box.top?scrollbox.clientHeight-target-(article.getBoundingClientRect().bottom-rect.top):0
+     if(extra>0)article.style.paddingBottom=(parseFloat(getComputedStyle(article).paddingBottom)+extra)+'px'
+   }
+ }
+ scrollbox.scrollTo({top:scrollbox.scrollTop+rect.top-scrollbox.getBoundingClientRect().top-target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});clearTimeout(flash)
 if(CSS.highlights){CSS.highlights.set('target',new Highlight(r));flash=setTimeout(()=>CSS.highlights.delete('target'),2800)}else getSelection().addRange(r)}
 function render(){
 const bookmarks=mode==='book'
@@ -489,7 +513,7 @@ function markSource(){
 function switchSide(next,animate=true){
  const prev=state,keep=anchor(),before=side.getBoundingClientRect(),nearEnd=stream.scrollHeight-stream.scrollTop-stream.clientHeight<25
  dismiss()
- if(next==='float'||next==='full')panel(null,false)
+ if(next==='full'||(next==='float'&&mobile()))panel(null,false)
  host.classList.remove(state)
  state=next;host.classList.add(next)
  tab.hidden=next==='closed'||next==='float'
@@ -497,7 +521,7 @@ function switchSide(next,animate=true){
  $('#openSide').setAttribute('aria-pressed',next==='full')
  originalTitle.setAttribute('aria-pressed',next!=='full')
  side.hidden=next==='closed'||next==='minimised'
- if(next!=='float'){host.classList.remove('moved');side.style.left='';side.style.top=''}
+ if(next!=='float'){article.style.paddingBottom='';host.classList.remove('moved');side.style.left='';side.style.top=''}
  keep();markSource();bottom()
  if(!side.hidden){
   sync();if(nearEnd)stream.scrollTop=stream.scrollHeight
@@ -542,7 +566,7 @@ $('#dropTab').onclick=$('#endSide').onclick=discard
 const grip=$('#grip')
 let shift
 grip.onpointerdown=e=>{
- if(e.target.closest('button')||host.clientWidth<=740||e.button!==0)return
+ if(e.target.closest('button')||mobile()||e.button!==0)return
  const box=side.getBoundingClientRect()
  shift=[e.clientX-box.x,e.clientY-box.y];grip.setPointerCapture(e.pointerId)
 }
@@ -622,7 +646,7 @@ document.addEventListener('selectionchange',()=>{
 })
 stream.onscroll=()=>{if(menu.classList.contains('transfer'))menu.hidden=true}
 document.addEventListener('keydown',e=>{
- if(!lab.hidden||e.key!=='Escape'||viewer.open||!menu.hidden||!['float','full'].includes(state))return
+ if(!peek.inert||!lab.hidden||e.key!=='Escape'||viewer.open||!menu.hidden||!['float','full'].includes(state))return
  e.stopImmediatePropagation();switchSide('minimised',false)
 },true)
 function revealSelection(){
