@@ -28,9 +28,8 @@ header,.row,.profiles,.actions,footer{display:flex;align-items:center}
 header{font-weight:500;min-height:64px;gap:12px;justify-content:space-between}
 .row,.profiles{gap:24px}
 .actions{gap:8px}
-.external{width:16px;height:16px}
 .inline,.pill{display:inline-flex;align-items:center;gap:4px}
-.pill{justify-content:center;border-radius:99px;background:var(--surface);height:36px;padding:0 12px 0 16px;white-space:nowrap;transition:opacity .15s}
+.pill{justify-content:center;border-radius:99px;background:var(--surface);height:36px;padding:0 16px;white-space:nowrap;transition:opacity .15s}
 .primary{color:var(--bg);background:var(--ink)}
 #email{padding:0 16px 0 12px}
 #email[data-copied] svg{display:none}
@@ -97,14 +96,13 @@ footer{margin-top:auto;padding:64px 0 32px;color:var(--muted);font:400 14px/21px
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="open" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9m-8.5 0h8.5V12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
 <symbol id="bookmark" viewBox="0 0 20 20"><path d="M8.922 14.578a2.21 2.21 0 0 1 2.156 0l3.25 1.875a.829.829 0 0 0 1.25-.719V5.297a2.127 2.127 0 0 0-2.125-2.125H6.547a2.127 2.127 0 0 0-2.125 2.125v10.437a.829.829 0 0 0 1.25.72zm8 1.156c0 1.672-1.813 2.704-3.25 1.875l-3.25-1.875a.9.9 0 0 0-.844 0l-3.25 1.875c-1.437.828-3.25-.203-3.25-1.875V5.297a3.48 3.48 0 0 1 3.469-3.469h6.906a3.48 3.48 0 0 1 3.469 3.469z"/></symbol></defs></svg>
 <div class="wrap">
 <header>
 <div class="row"><a href="https://emishovictor.com/" target="_blank" rel="noopener">Emisho Victor</a><nav class="profiles" aria-label="Profiles"><a href="https://www.linkedin.com/in/emisho-victor/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/Emishonowayi" target="_blank" rel="noopener">Twitter</a><a class="inline" href="https://github.com/Emishonowayi/chatgpt-explorations" target="_blank" rel="noopener">GitHub</a></nav></div>
 <div class="actions">
 <button class="pill" id="email" aria-label="Copy email address" title="Copy email address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><rect x="5" y="5" width="9.33" height="9.33" rx="3"/><path d="M5 11H4.5Q1.67 11 1.67 8.17V4.5Q1.67 1.67 4.5 1.67H8.17Q11 1.67 11 4.5V5"/></svg><span>emishovictor@gmail.com</span></button>
-<a class="pill primary" href="https://emishovictor.com/" target="_blank" rel="noopener">View Portfolio <svg class="external" aria-hidden="true"><use href="#open"/></svg></a>
+<a class="pill primary" href="https://emishovictor.com/" target="_blank" rel="noopener">View Portfolio</a>
 </div>
 </header>
 <main>
