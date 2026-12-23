@@ -33,9 +33,11 @@ How can I ask a quick question about a passage and get back to reading without a
 
 ![A floating side chat attached to a word in the Lisbon itinerary](assets/previews/Side-chat-preview.png)
 
-Open [Side-chat.html](Side-chat.html) locally. Try “What’s a tasca?” or select text in the itinerary and choose **Side chat**. Drag the window by its header on desktop, expand it into a tab, or minimise it while you read. Use **Add to main chat** on a reply or text selection to create an editable draft.
+Open [Side-chat.html](Side-chat.html) locally. Try “What’s a tasca?” or select text in the itinerary and choose **Side chat**. Drag the window by its header on desktop, expand it into a tab, or minimise it to a floating header above the composer. Drag the minimised header to move it, or click it to restore your draft and conversation. The speech bubble with a plus beside the conversation title starts a fresh side chat. Selecting text and choosing **Side chat** starts another one with just that selection attached. Hover over a quote to preview it, then click to jump to the highlighted passage. Long pastes become document attachments that open in a side panel.
 
-This offline interaction study uses scripted responses. It keeps one side conversation in memory until you close it or reload the page. The main composer is a draft preview.
+**Add to main chat** inserts the entire exchange as a collapsible thread and leaves your main draft intact. Use **Continue as a side chat** to resume it. Adding the updated conversation replaces the same thread. To reuse a single passage instead, select it and choose **Quote in main chat**.
+
+This offline interaction study uses scripted responses. Switch between open tabs to resume drafts and replies. Close a tab to discard it, with a brief Undo option. Added threads last until you reload the page. Both composers simulate sending messages locally.
 
 ## Project files
 

@@ -11,136 +11,178 @@ const route=legacy==='playground'?'all':legacy
 if(['all','original','side-chat','bookmarks'].includes(route))location.replace('./'+route+'/index.html')
 </script>
 <style>
+@font-face{font-family:DM;src:url(media/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box}
-:root{--ink:#22211f;--muted:#656460;--line:#deddd7;--accent:#e44c25}
-body{margin:0;color:var(--ink);background:#faf9f6;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:854px;width:calc(100% - 112px);margin:0 auto;padding:clamp(34px,6vh,76px) 0 32px}
-a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid #8767db;outline-offset:5px}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#a3a3a3;--surface:#202020;--rule:#333;--space:32px}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 DM,system-ui,sans-serif;-webkit-font-smoothing:antialiased;margin:0;letter-spacing:-.01em}
+a,button{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
+button{padding:0;border:0;background:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #80aaff;outline-offset:5px}
 svg{display:block;flex:none}
-header,footer,.byline,.link,.entry,.compare,.choice{display:flex;align-items:center}
-header,footer,.compare{justify-content:space-between}
-header,.compare{font-size:14px;font-weight:500}
-.byline,.choice{gap:10px}
-.byline svg{width:31px;height:31px}
-.link{gap:6px}
-.arrow{width:18px;height:18px;transition:transform 180ms ease-out}
-.intro{margin:clamp(48px,8vh,98px) 0 clamp(40px,6vh,68px)}
-h1{font-size:clamp(40px,6.3vw,78px);font-weight:500;letter-spacing:-.038em;line-height:1.09;margin:0 0 20px}
-h1 em{font:italic 1.04em/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.046em}
-p{margin:0;color:var(--muted)}
-.intro p{font-size:clamp(17px,2vw,20px);line-height:1.5;letter-spacing:-.024em;max-width:575px}
-.entry{gap:clamp(20px,3.2vw,44px);padding:26px 0;border-top:1px solid var(--line)}
-.entry:last-child{border-bottom:1px solid var(--line)}
-.number{font:13px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.025em;color:#797771}
-.art{width:clamp(132px,17vw,178px);height:auto;border-radius:13px;overflow:hidden}
-.entry .arrow{width:25px;height:25px;margin-left:auto}
-h2{margin:0 0 5px;font-size:clamp(23px,2.8vw,29px);font-weight:550;line-height:1.2;letter-spacing:-.027em}
-.entry p{font-size:16px;letter-spacing:-.014em;max-width:375px}
-.compare{margin:28px 0 0;gap:22px}
-.choice{background:var(--ink);color:#fff;border-radius:28px;padding:13px 20px;transition:background 160ms ease-out,transform 160ms ease-out}
-.compare .link{color:#55544e}
-footer{margin-top:clamp(56px,10vh,130px);font-size:13px;gap:20px;color:#787670}
-footer p{font-size:13px;color:inherit}
-.art g{transform-box:fill-box;transform-origin:center;transition:transform 240ms cubic-bezier(.2,.75,.24,1)}
-.art .highlight{transform-origin:left;transform:scaleX(.68)}
+.wrap{max-width:1680px;margin:auto;padding-inline:var(--space)}
+header,.row,.actions,.view,footer,.sectionTitle,.meta{display:flex;align-items:center}
+header,footer,.sectionTitle{justify-content:space-between}
+header{min-height:64px;gap:12px}
+.row{gap:32px}
+.brand{font-weight:660;font-size:20px;letter-spacing:-.055em}
+.actions{gap:8px}
+.external{width:14px;height:14px}
+.inline{display:inline-flex;align-items:center;gap:5px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:99px;background:var(--surface);height:36px;padding:0 19px;white-space:nowrap;font-weight:460;transition:opacity .18s}
+.primary{color:var(--bg);background:var(--ink)}
+.hero{padding-top:88px;margin-bottom:64px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(38px,3.45vw,54px);line-height:1.12;font-weight:490;letter-spacing:-.038em;text-wrap:balance}
+.sectionTitle{margin-top:24px;gap:22px}
+.sectionTitle p{font-size:20px;line-height:1.32;color:var(--muted);letter-spacing:-.018em;max-width:760px;text-wrap:balance}
+.view{gap:0;flex:none;margin-right:-7px}
+.view button{width:32px;height:32px;display:grid;place-items:center;color:#656565;border-radius:50%;transition:color .16s}
+.view button[aria-pressed=true]{color:var(--ink)}
+.view svg{width:17px;height:17px}
+#collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.entry{display:block;min-width:0}
+.art{position:relative;isolation:isolate;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#202020;container-type:inline-size}
+.art img,.illustration{position:absolute;inset:0;width:100%;height:100%}
+.art img{object-fit:cover;transition:transform 450ms cubic-bezier(.21,.69,.27,1)}
+.illustration{display:grid;place-items:center;transition:transform .33s ease-out;pointer-events:none}
+.art svg{overflow:visible}
+.tool{display:flex;align-items:center;font-size:4.65cqw;line-height:1;font-weight:500;letter-spacing:-.025em;gap:3cqw;border-radius:4.5cqw;padding:4cqw 5cqw;background:#fff;color:#121212;box-shadow:0 .35cqw 1cqw #0e16582b,0 3cqw 8cqw #00185f29}
+.tool svg{height:5.5cqw;width:5.5cqw}
+.hand{position:absolute;width:9cqw;left:59%;top:52%;filter:drop-shadow(0 .4cqw .65cqw #0003);transition:transform .24s ease-out}
+.question{background:#fff;color:#111;border-radius:8cqw;padding:3.4cqw 5.3cqw;font-weight:490;font-size:4.9cqw;line-height:1.25;letter-spacing:-.025em;position:absolute;top:35%;right:17%;box-shadow:0 1.5cqw 4cqw #8e34111f}
+.answer{position:absolute;left:17%;top:53%;background:#ffffffb8;padding:5cqw 4cqw;display:flex;gap:1.5cqw;border-radius:9cqw;box-shadow:0 1cqw 4cqw #8e34111c}
+.answer i{height:2.2cqw;width:2.2cqw;border-radius:50%;background:#29201b}
+.answer i:nth-child(2){opacity:.62}
+.answer i:last-child{opacity:.35}
+.weave{width:81%;height:81%}
+h2{font-size:20px;line-height:1.14;font-weight:500;letter-spacing:-.018em;margin-top:17px;text-wrap:balance}
+.meta{margin-top:13px;gap:12px;color:var(--muted);font-size:14px}
+.meta strong{font-weight:500;color:var(--ink)}
+.summary{display:none}
+#collection.list{grid-template-columns:1fr;gap:0}
+.list .entry{display:grid;grid-template-columns:104px 1fr;gap:32px;align-items:center;border-bottom:1px solid var(--rule);padding:22px 0}
+.list .entry:first-child{padding-top:0}
+.list h2{margin:0}
+.list .summary{display:block;margin-top:10px;font-size:16px;max-width:650px}
+.list .meta{margin-top:10px}
+footer{margin-top:clamp(84px,10vw,170px);padding:28px 0 40px;color:var(--muted);gap:18px;font-size:14px;border-top:1px solid var(--rule)}
+footer a{color:var(--ink)}
+dialog{color:var(--ink);background:var(--surface);padding:32px;border:1px solid var(--rule);border-radius:20px;max-width:min(460px,92vw);font:inherit}
+dialog h2{margin:0 38px 22px 0;font-size:23px}
+dialog p{font-size:16px;margin:14px 0}
+dialog p:last-child{font-size:14px;color:var(--muted);margin-bottom:0}
+dialog::backdrop{background:#0009}
+dialog button{position:absolute;top:24px;right:20px;font-size:24px;width:36px;border-radius:50%}
 @media(hover:hover) and (pointer:fine){
- a:hover .arrow{transform:translate(2px,-2px)}
- .entry:hover .tag{transform:translateY(-8px)}
- .entry:hover .highlight{transform:scaleX(1)}
- .entry:hover .bubble{transform:translate(5px,-7px) rotate(5deg)}
- .entry:hover .back{transform:translate(-4px,2px)}
- .choice:hover{background:#43413d}
- .link:hover{color:var(--accent)}
+ .entry:hover img{transform:scale(1.05)}
+ .entry:hover .illustration{transform:scale(1.035)}
+ .entry:hover .hand{transform:translate(-1.1cqw,-1.5cqw)}
+ .entry:hover i{animation:reply .9s ease-in-out infinite alternate}
+ .entry:hover i:nth-child(2){animation-delay:.13s}
+ .entry:hover i:last-child{animation-delay:.26s}
+ .pill:hover,.row a:hover,.row button:hover,footer a:hover{opacity:.74}
+ .view button:hover{color:var(--ink)}
+ dialog button:hover{background:#85858533}
 }
-.choice:active{transform:scale(.975)}
+@keyframes reply{50%{transform:translateY(-1cqw)}}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:white;--ink:#090909;--muted:#646464;--surface:#f2f2f2;--rule:#e5e5e5}}
+@media(max-width:950px){
+ :root{--space:24px}#collection{gap:16px}h2{font-size:18px}.row{gap:20px}.sectionTitle p{font-size:18px}.hero{padding-top:62px;margin-bottom:48px}.meta{font-size:13px;gap:8px}
+}
 @media(max-width:720px){
- main{width:calc(100% - 48px)}
- .entry{gap:18px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr;row-gap:5px;padding:22px 0}
- .art{grid-column:1;grid-row:1/3;width:120px}
- .number{grid-row:1;grid-column:2;font-size:11px}
- .entry div{grid-column:2;grid-row:2}
- .entry .arrow{grid-column:3;grid-row:1/3;width:20px}
- .entry p{font-size:14px;line-height:1.4}
- h2{font-size:22px}
+ :root{--space:18px}header{min-height:60px}.brand{font-size:18px}.row{gap:16px}.row .inline{display:none}.actions{gap:6px}.pill{font-size:13px;padding:0 13px;height:34px}
+ #collection{grid-template-columns:1fr;gap:42px}
+ .hero{padding-top:46px;margin-bottom:36px}h1{font-size:clamp(30px,7.7vw,40px)}
+ .sectionTitle{align-items:flex-start;gap:10px;margin-top:16px}.sectionTitle p{font-size:16px;line-height:1.4;text-wrap:pretty}.view{margin-top:-4px}
+ h2{font-size:20px;margin-top:14px}.meta{margin-top:9px}
+ footer{flex-direction:column-reverse;align-items:start;gap:12px;margin-top:74px}
+ .list .entry{grid-template-columns:75px 1fr;gap:17px}.list .summary{font-size:14px}.list h2{font-size:17px}
 }
-@media(max-width:530px){
- h1{font-size:clamp(44px,12.6vw,62px)}
- h1 em{display:block}
- .intro{margin:44px 0 34px}
- main{width:calc(100% - 40px);padding-top:24px}
- .entry{column-gap:12px}
- .art{width:clamp(76px,23vw,108px);aspect-ratio:1.21;height:auto}
- .entry .arrow{width:17px;align-self:start}
- .compare{align-items:start;flex-direction:column;gap:18px;margin-top:22px}
- footer{margin-top:42px;align-items:start;flex-direction:column;gap:8px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:480px){.actions .pill:not(.primary){font-size:0;gap:0}.actions .pill:not(.primary):before{content:"Original";font-size:13px}.actions .pill:not(.primary) svg{display:none}}
+@media(max-width:360px){.row{gap:9px}.pill{padding:0 9px}.brand{font-size:16px}:root{--space:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></symbol></svg>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="open" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9m-8.5 0h8.5V12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="bookmark" viewBox="0 0 20 20"><path d="M8.922 14.578a2.21 2.21 0 0 1 2.156 0l3.25 1.875a.829.829 0 0 0 1.25-.719V5.297a2.127 2.127 0 0 0-2.125-2.125H6.547a2.127 2.127 0 0 0-2.125 2.125v10.437a.829.829 0 0 0 1.25.72zm8 1.156c0 1.672-1.813 2.704-3.25 1.875l-3.25-1.875a.9.9 0 0 0-.844 0l-3.25 1.875c-1.437.828-3.25-.203-3.25-1.875V5.297a3.48 3.48 0 0 1 3.469-3.469h6.906a3.48 3.48 0 0 1 3.469 3.469z"/></symbol></defs></svg>
+<div class="wrap">
 <header>
-<a class="byline" href="https://github.com/Emishonowayi" target="_blank" rel="noopener">
-<svg aria-hidden="true" viewBox="0 0 34 34" fill="#e9542b"><path d="M1 24 17 16 33 24 17 32Z" fill="#f7ad78"/><path d="M1 18 17 10 33 18 17 26Z" fill="#fd7b41"/><path d="M1 12 17 4 33 12 17 20Z"/></svg>
-By Emisho</a>
-<a class="link" href="https://github.com/Emishonowayi/chatgpt-explorations" target="_blank" rel="noopener">GitHub <svg class="arrow" aria-hidden="true"><use href="#open"/></svg></a>
+<div class="row"><span class="brand">Emisho</span><button id="about" aria-haspopup="dialog">About</button><a class="inline" href="https://github.com/Emishonowayi/chatgpt-explorations" target="_blank" rel="noopener">GitHub <svg class="external" aria-hidden="true"><use href="#open"/></svg></a></div>
+<div class="actions">
+<a class="pill" href="original/index.html" target="_blank" rel="noopener">Original chat <svg class="external" aria-hidden="true"><use href="#open"/></svg></a>
+<a class="pill primary" href="all/index.html" target="_blank" rel="noopener">Try both <svg class="external" aria-hidden="true"><use href="#open"/></svg></a>
+</div>
 </header>
-<div class="intro">
-<h1>ChatGPT <em>Explorations</em></h1>
-<p>I use ChatGPT every day. These are small changes I’d love to see, built as interactive prototypes you can try.</p>
+<main>
+<div class="hero">
+<h1>ChatGPT explorations</h1>
+<div class="sectionTitle">
+<p>Two ways to keep your place in a long conversation.</p>
+<div class="view" role="group" aria-label="Choose a layout">
+<button aria-label="Grid view" title="Grid view" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="6" height="6" rx="1.5"/><rect x="8.5" y="1.5" width="6" height="6" rx="1.5"/><rect x="1.5" y="8.5" width="6" height="6" rx="1.5"/><rect x="8.5" y="8.5" width="6" height="6" rx="1.5"/></svg></button>
+<button aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 3h.2M2 8h.2M2 13h.2M6 3h8M6 8h8M6 13h8"/></svg></button>
 </div>
-<nav aria-label="Individual explorations">
-<a class="entry" href="bookmarks/index.html" target="_blank" rel="noopener">
-<span class="number">001</span>
-<svg class="art" viewBox="0 0 180 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffef8"/><stop offset="1" stop-color="#fff2d9"/></linearGradient>
-<linearGradient id="ribbon" x2=".7" y2="1"><stop stop-color="#ff7146"/><stop offset="1" stop-color="#ea3d12"/></linearGradient>
-<filter id="shade" x="-50%" y="-50%" width="210%" height="220%"><feDropShadow dx="1" dy="4" stdDeviation="3" flood-color="#743005" flood-opacity=".2"/></filter>
-<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/></filter>
-</defs>
-<path fill="#f9d3a8" d="M0 0h180v112H0z"/>
-<g transform="rotate(-9 90 56)" filter="url(#shade)">
-<rect x="43" y="23" width="92" height="110" rx="5" fill="#eaa85d"/>
-<rect x="47" y="18" width="92" height="110" rx="5" fill="url(#paper)"/>
-<path d="M61 37h30M61 45h22M61 70h63M61 78h56M61 86h61M61 94h43" stroke="#967c5b" opacity=".54" stroke-width="2.5" stroke-linecap="round"/>
-<g class="highlight"><path d="M58 61l64 -1" fill="none" stroke="#ffd360" stroke-width="10"/></g>
-<path d="M61 61h57" stroke="#866449" stroke-width="2.5" stroke-linecap="round"/>
-<g class="tag"><path fill="#bb3714" d="M100 18q0-5 5-5h18v5Z"/><path d="M105 13h20q4 0 4 5v40l-12-9-12 9V18q0-4-3-4Z" fill="url(#ribbon)"/></g>
-</g>
-<path d="M0 0h180v112H0z" filter="url(#grain)" opacity=".095"/>
-</svg>
-<div><h2>Bookmarks</h2><p>Save a passage and jump straight back to it in a long conversation.</p></div>
-<svg class="arrow" aria-hidden="true"><use href="#open"/></svg>
-</a>
-<a class="entry" href="side-chat/index.html" target="_blank" rel="noopener">
-<span class="number">002</span>
-<svg class="art" viewBox="0 0 180 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="blue" x2=".45" y2="1"><stop stop-color="#6599ff"/><stop offset="1" stop-color="#3151d9"/></linearGradient></defs>
-<path fill="#cdddf9" d="M0 0h180v112H0z"/>
-<g class="back" filter="url(#shade)">
-<path fill="#fffef8" d="M47 45q0-14 14-14h52q14 0 14 14v22q0 14-14 14H72L54 93l2-13q-9-3-9-13Z"/>
-<path d="M62 47h38M62 56h46M62 65h22" stroke="#acb7d4" stroke-width="3" stroke-linecap="round"/>
-</g>
-<g class="bubble" filter="url(#shade)">
-<path fill="url(#blue)" d="M89 41c0-16 14-26 31-26s31 10 31 26q0 11-9 19l3 12-15-6q-5 1-10 1c-17 0-31-10-31-26"/>
-<path stroke="white" d="M120 31v20m-10-10h20" stroke-linecap="round" stroke-width="3.5"/>
-</g>
-<path d="M0 0h180v112H0z" filter="url(#grain)" opacity=".095"/>
-</svg>
-<div><h2>Side chat</h2><p>Ask a follow-up about a phrase without losing your place in the main chat.</p></div>
-<svg class="arrow" aria-hidden="true"><use href="#open"/></svg>
-</a>
-</nav>
-<div class="compare">
-<a class="choice" target="_blank" rel="noopener" href="all/index.html">Try both together <svg class="arrow" aria-hidden="true"><use href="#open"/></svg></a>
-<a class="link" target="_blank" rel="noopener" href="original/index.html">Compare with the original <svg class="arrow" aria-hidden="true"><use href="#open"/></svg></a>
 </div>
-<footer><p>Independent design study. No affiliation with OpenAI.</p><p>Fictional chat with scripted replies.</p></footer>
+</div>
+<div id="collection">
+<a class="entry" target="_blank" rel="noopener" href="bookmarks/index.html">
+<div class="art" aria-hidden="true"><img src="media/bookmarks.jpg" alt=""><div class="illustration">
+<div class="tool"><svg viewBox="0 0 20 20"><use href="#bookmark"/></svg>Bookmark</div>
+<svg class="hand" viewBox="0 0 36 40"><path fill="#161616" stroke="#fff" stroke-linejoin="round" stroke-width="1.9" d="M3 4Q2 1 5 2L32 21Q34 23 30 24L18 25L11 36Q9 39 8 35Z"/></svg>
+</div></div>
+<div><h2>Save a passage for later</h2><div class="meta"><strong>Bookmarks</strong><span>Exploration 001</span></div>
+<p class="summary">Select text in a response and bookmark it. Open your saved passages to jump back to the exact line.</p></div>
+</a>
+<a class="entry" target="_blank" rel="noopener" href="side-chat/index.html">
+<div class="art" aria-hidden="true"><img src="media/side-chat.jpg" alt=""><div class="illustration"><div class="question">What’s a tasca?</div><div class="answer"><i></i><i></i><i></i></div></div></div>
+<div><h2>Ask a follow-up without losing your place</h2><div class="meta"><strong>Side chat</strong><span>Exploration 002</span></div>
+<p class="summary">Ask about a phrase in a separate window. Return to the same paragraph when you’re ready.</p></div>
+</a>
+<a class="entry" target="_blank" rel="noopener" href="all/index.html">
+<div class="art" aria-hidden="true"><img src="media/together.jpg" alt=""><div class="illustration">
+<svg class="weave" viewBox="0 0 400 400" fill="none" stroke="white" stroke-width="1.1"></svg>
+</div></div>
+<div><h2>Use bookmarks and side chat together</h2><div class="meta"><strong>Combined prototype</strong><span>001 + 002</span></div>
+<p class="summary">Save a passage while a side conversation is open, then return to it without closing the chat.</p></div>
+</a>
+</div>
 </main>
+<footer><p>Independent prototypes by Emisho. Unaffiliated with OpenAI.</p>
+<a class="inline" href="https://github.com/Emishonowayi/chatgpt-explorations" target="_blank" rel="noopener">View on GitHub <svg class="external" aria-hidden="true"><use href="#open"/></svg></a></footer>
+</div>
+<dialog aria-labelledby="intro"><button aria-label="Close">×</button>
+<h2 id="intro">About these explorations</h2>
+<p>I often find a sentence I want to come back to, or a word I want to ask about. Either way, I end up scrolling through the chat to find my place again.</p>
+<p>I built these prototypes to try two ideas in the same conversation. Select a passage in the Lisbon itinerary to see what you can do with it.</p>
+<p>The conversation is fictional and replies are scripted. Nothing you type is sent to ChatGPT.</p>
+</dialog>
 <script>
+const modal=document.querySelector('dialog')
+document.querySelector('#about').onclick=()=>modal.showModal()
+modal.onclick=e=>{if(e.target.closest('button')||e.target===modal&&!modal.matches(':hover'))modal.close()}
+const views=document.querySelectorAll('.view button')
+views.forEach((button,index)=>button.onclick=()=>{
+ document.querySelector('#collection').classList.toggle('list',index===1)
+ views.forEach(el=>el.setAttribute('aria-pressed',el===button))
+})
+// A single continuous ribbon winds through two loops.
+const ribbon=document.querySelector('.weave')
+for(let i=0;i<42;i++){
+ const f=i/41
+ let d=''
+ for(let j=0;j<=360;j++){
+  const t=j*Math.PI/180
+  const a=136*Math.cos(t)+31*Math.cos(t+f*2.8)
+  const b=66*Math.sin(2*t)+34*Math.sin(2*t+f*2.8)
+  const x=200+a*.91+b*.41,y=200-a*.41+b*.91
+  d+=(j?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
+ }
+ const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+ line.setAttribute('d',d+'Z')
+ ribbon.append(line)
+}
 if(location.protocol!=='file:')for(const a of document.querySelectorAll('a[href$="/index.html"]'))a.href=a.getAttribute('href').replace('index.html','')
 </script>
 </body>
