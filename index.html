@@ -72,24 +72,13 @@ h1{font:500 48px/56px Display,sans-serif;letter-spacing:-.015em}
 .answer i{height:2.2cqw;width:2.2cqw;border-radius:50%;background:#29201b}
 .answer i:nth-child(2){opacity:.62}
 .answer i:last-child{opacity:.35}
-.feature-switch{
- display:flex;align-items:center;gap:.65em;padding:.75em .95em;
- background:#fff;color:#121212;border-radius:.9em;
- font-size:clamp(14px,3cqw,27px);font-weight:500;line-height:1;letter-spacing:-.025em;
- box-shadow:0 .25cqw .8cqw #073b3126,0 2.5cqw 5cqw #073b3140;
-}
-.feature-switch-track{
- display:flex;justify-content:flex-end;align-items:center;
- flex:none;width:1.75em;height:1.14em;padding:.09em;border-radius:1em;background:#097460;
-}
-.feature-switch-track::after{content:"";height:100%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 .06em .14em #003d3460}
 h2{font:400 24px/28px Display,sans-serif;letter-spacing:-.01em;margin-top:16px}
 .featured h2{font:500 clamp(27px,3.34vw,48px)/1.167 Display,sans-serif;letter-spacing:-.015em}
 .updated{margin-top:8px;color:var(--muted)}
 .updated span{color:var(--ink);font-weight:500}
 footer{margin-top:auto;padding:40px 0 32px;color:var(--muted);font:400 14px/21px DM,sans-serif;letter-spacing:-.01em}
 @media(hover:hover) and (pointer:fine){
- .entry:hover img{transform:scale(1.05)}
+ .entry:not(.featured):hover img{transform:scale(1.05)}
  .entry:hover .illustration{transform:scale(1.035)}
  .entry:hover .hand{transform:translate(-1.1cqw,-1.5cqw)}
  .entry:hover .answer i{animation:reply .9s ease-in-out infinite alternate}
@@ -139,9 +128,12 @@ footer{margin-top:auto;padding:40px 0 32px;color:var(--muted);font:400 14px/21px
 </div>
 <div id="collection">
 <a class="entry featured" target="_blank" rel="noopener" href="all/index.html">
-<div class="art" aria-hidden="true"><img src="media/together.jpg" alt=""><div class="illustration">
-<div class="feature-switch"><span class="feature-switch-track"></span>All features</div>
-</div></div>
+<div class="art" aria-hidden="true">
+ <img src="media/full-prototype-1120.webp"
+      srcset="media/full-prototype-720.webp 720w, media/full-prototype-1120.webp 1120w, media/full-prototype-2160.webp 2160w"
+      sizes="(max-width: 360px) calc(100vw - 24px), (max-width: 720px) calc(100vw - 36px), (max-width: 980px) calc(67.83vw - 49px), (max-width: 1680px) calc(67.83vw - 67px), 1073px"
+      width="1120" height="630" alt="">
+</div>
 <h2>Try the Full Prototype</h2>
 <p class="updated"><span>Last updated</span> <time datetime="2026-12-24">Dec 24, 2026</time></p>
 </a>
